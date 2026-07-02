@@ -13,7 +13,7 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE IF NOT EXISTS patients (
-    -- Identification
+    -- Identifications
     patient_id                    TEXT PRIMARY KEY,
     patient_name                  TEXT,
 

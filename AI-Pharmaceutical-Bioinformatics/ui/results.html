@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Similar Cases — AI Pharmaceutical Bioinformatics</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #eef4fb 0%, #dbe8f7 100%);
+      color: #1f2d3d;
+      padding: 40px 24px 80px;
+    }
+
+    .wrap { max-width: 900px; margin: 0 auto; }
+
+    .page-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin-bottom: 6px;
+    }
+    .page-subtitle { color: #5b6b7d; font-size: 0.95rem; margin-bottom: 24px; }
+
+    /* New-patient recap */
+    .query-card {
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(31, 45, 61, 0.10);
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      border-left: 4px solid #2f6fed;
+    }
+    .query-card h2 {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;
+      color: #2f6fed; margin-bottom: 10px;
+    }
+    .query-symptoms { font-size: 1rem; font-weight: 600; margin-bottom: 12px; }
+    .vitals-row { display: flex; flex-wrap: wrap; gap: 18px; }
+    .vital { font-size: 0.85rem; color: #5b6b7d; }
+    .vital b { color: #1f2d3d; font-weight: 700; }
+
+    .section-label {
+      font-size: 0.82rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1px; color: #47576a; margin-bottom: 14px;
+    }
+
+    /* Predicted diagnosis */
+    .diagnosis-card {
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(31, 45, 61, 0.10);
+      padding: 22px 24px;
+      margin-bottom: 28px;
+      border-left: 4px solid #3f8f57;
+    }
+    .diagnosis-card h2 {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;
+      color: #3f8f57; margin-bottom: 14px;
+    }
+    .dx-primary { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+    .dx-primary .name { font-size: 1.6rem; font-weight: 800; }
+    .dx-primary .conf { font-size: 1rem; font-weight: 700; color: #3f8f57; }
+    .dx-note { font-size: 0.85rem; color: #94a3b4; margin-bottom: 16px; }
+
+    .dx-alts { border-top: 1px solid #eef2f7; padding-top: 14px; }
+    .dx-alts .alts-label {
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px;
+      color: #94a3b4; margin-bottom: 10px;
+    }
+    .dx-alt-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .dx-alt-name { width: 150px; font-size: 0.88rem; color: #47576a; }
+    .dx-alt-track { flex: 1; height: 6px; background: #eef2f7; border-radius: 4px; overflow: hidden; }
+    .dx-alt-fill { height: 100%; background: #a9d4b8; border-radius: 4px; }
+    .dx-alt-val { width: 40px; text-align: right; font-size: 0.8rem; color: #5b6b7d; }
+
+    /* Match cards */
+    .match-card {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 6px 22px rgba(31, 45, 61, 0.09);
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .match-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(31, 45, 61, 0.15);
+    }
+
+    .rank {
+      flex: 0 0 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #eef2fb;
+      color: #2f6fed;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .info { flex: 1 1 auto; }
+    .info .name { font-size: 1.05rem; font-weight: 700; }
+    .info .pid { color: #94a3b4; font-weight: 500; font-size: 0.85rem; }
+    .illness-pill {
+      display: inline-block;
+      margin-top: 6px;
+      background: #eaf3ec;
+      color: #3f8f57;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .bars { flex: 0 0 180px; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .bar-label { font-size: 0.72rem; color: #94a3b4; width: 58px; }
+    .bar-track { flex: 1; height: 6px; background: #eef2f7; border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; }
+    .bar-fill.symptom { background: #2f6fed; }
+    .bar-fill.vitals { background: #6bb1f5; }
+    .bar-val { font-size: 0.72rem; color: #5b6b7d; width: 30px; text-align: right; }
+
+    .score {
+      flex: 0 0 84px;
+      text-align: center;
+    }
+    .score .pct { font-size: 1.5rem; font-weight: 800; color: #2f6fed; }
+    .score .lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b4; }
+
+    .chevron { flex: 0 0 16px; color: #c3cede; font-size: 1.3rem; }
+
+    .back-link {
+      display: inline-block; margin-top: 20px;
+      color: #2f6fed; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .disclaimer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff6e5; color: #8a6d3b; font-size: 0.8rem;
+      text-align: center; padding: 10px 16px; border-top: 1px solid #f0dcae;
+    }
+
+    /* Patient detail modal */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(31, 45, 61, 0.45);
+      z-index: 100;
+      padding: 40px 20px;
+      overflow-y: auto;
+    }
+    .overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(31, 45, 61, 0.3);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      padding: 24px 28px 18px;
+      border-bottom: 1px solid #eef2f7;
+    }
+    .modal-header .name { font-size: 1.5rem; font-weight: 800; }
+    .modal-header .pid { color: #94a3b4; font-weight: 500; font-size: 0.9rem; }
+    .modal-header .illness-pill { margin-top: 8px; }
+    .close-btn {
+      background: #eef2f7; border: none; border-radius: 8px;
+      width: 34px; height: 34px; font-size: 1.2rem; color: #5b6b7d;
+      cursor: pointer; line-height: 1;
+    }
+    .close-btn:hover { background: #e2e8f0; }
+
+    .modal-body { padding: 22px 28px 30px; }
+
+    .detail-section { margin-bottom: 22px; }
+    .detail-section > h3 {
+      font-size: 0.74rem; text-transform: uppercase; letter-spacing: 1px;
+      color: #2f6fed; margin-bottom: 12px;
+    }
+
+    .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 20px; }
+    .detail-grid.two { grid-template-columns: repeat(2, 1fr); }
+    .detail-item { display: flex; flex-direction: column; }
+    .detail-item .k { font-size: 0.72rem; color: #94a3b4; margin-bottom: 3px; }
+    .detail-item .v { font-size: 0.95rem; font-weight: 600; color: #1f2d3d; }
+
+    .med-box {
+      background: #eef5ff;
+      border: 1px solid #d6e6ff;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .med-box .k {
+      font-size: 0.74rem; text-transform: uppercase; letter-spacing: 1px;
+      color: #2f6fed; margin-bottom: 8px; font-weight: 700;
+    }
+    .med-box .dose { font-size: 1rem; font-weight: 700; line-height: 1.45; margin-bottom: 12px; }
+    .med-box .reason-k { font-size: 0.72rem; color: #6b7f96; margin-bottom: 3px; }
+    .med-box .reason { font-size: 0.9rem; color: #38495c; line-height: 1.5; }
+
+    .note-text { font-size: 0.92rem; color: #38495c; line-height: 1.55; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 class="page-title">Similar Past Cases</h1>
+    <p class="page-subtitle">The 5 medically closest cases to the new patient, ranked by match score.</p>
+
+    <!-- New patient recap -->
+    <div class="query-card">
+      <h2>New Patient</h2>
+      <div class="query-symptoms">Runny nose, sore throat, mild cough, fatigue</div>
+      <div class="vitals-row">
+        <span class="vital">Temp <b>37.2 °C</b></span>
+        <span class="vital">HR <b>82 bpm</b></span>
+        <span class="vital">BP <b>112/72</b></span>
+        <span class="vital">SpO₂ <b>98%</b></span>
+        <span class="vital">Resp <b>16</b></span>
+        <span class="vital">Pain <b>2/10</b></span>
+      </div>
+    </div>
+
+    <!-- Predicted diagnosis (from the illness-classification model) -->
+    <div class="diagnosis-card">
+      <h2>Predicted Diagnosis</h2>
+      <div class="dx-primary">
+        <span class="name">Common cold</span>
+        <span class="conf">92% confidence</span>
+      </div>
+      <div class="dx-note">Estimated by the illness-classification model — a support tool, not a diagnosis.</div>
+
+      <div class="dx-alts">
+        <div class="alts-label">Other possibilities</div>
+        <div class="dx-alt-row">
+          <span class="dx-alt-name">Influenza</span>
+          <div class="dx-alt-track"><div class="dx-alt-fill" style="width:5%"></div></div>
+          <span class="dx-alt-val">5%</span>
+        </div>
+        <div class="dx-alt-row">
+          <span class="dx-alt-name">Strep throat</span>
+          <div class="dx-alt-track"><div class="dx-alt-fill" style="width:3%"></div></div>
+          <span class="dx-alt-val">3%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Closest Matches</div>
+
+    <!-- Match 1 -->
+    <div class="match-card" onclick="openPatient('PT-1001')">
+      <div class="rank">1</div>
+      <div class="info">
+        <div class="name">Emily Carter <span class="pid">· PT-1001</span></div>
+        <span class="illness-pill">Common cold</span>
+      </div>
+      <div class="bars">
+        <div class="bar-row"><span class="bar-label">Symptoms</span><div class="bar-track"><div class="bar-fill symptom" style="width:100%"></div></div><span class="bar-val">1.00</span></div>
+        <div class="bar-row"><span class="bar-label">Vitals</span><div class="bar-track"><div class="bar-fill vitals" style="width:100%"></div></div><span class="bar-val">1.00</span></div>
+      </div>
+      <div class="score"><div class="pct">100%</div><div class="lbl">Match</div></div>
+      <div class="chevron">›</div>
+    </div>
+
+    <!-- Match 2 -->
+    <div class="match-card" onclick="openPatient('PT-1226')">
+      <div class="rank">2</div>
+      <div class="info">
+        <div class="name">Aisha Martin <span class="pid">· PT-1226</span></div>
+        <span class="illness-pill">Common cold</span>
+      </div>
+      <div class="bars">
+        <div class="bar-row"><span class="bar-label">Symptoms</span><div class="bar-track"><div class="bar-fill symptom" style="width:100%"></div></div><span class="bar-val">1.00</span></div>
+        <div class="bar-row"><span class="bar-label">Vitals</span><div class="bar-track"><div class="bar-fill vitals" style="width:88%"></div></div><span class="bar-val">0.88</span></div>
+      </div>
+      <div class="score"><div class="pct">94%</div><div class="lbl">Match</div></div>
+      <div class="chevron">›</div>
+    </div>
+
+    <!-- Match 3 -->
+    <div class="match-card" onclick="openPatient('PT-1224')">
+      <div class="rank">3</div>
+      <div class="info">
+        <div class="name">Anika Hassan <span class="pid">· PT-1224</span></div>
+        <span class="illness-pill">Common cold</span>
+      </div>
+      <div class="bars">
+        <div class="bar-row"><span class="bar-label">Symptoms</span><div class="bar-track"><div class="bar-fill symptom" style="width:100%"></div></div><span class="bar-val">1.00</span></div>
+        <div class="bar-row"><span class="bar-label">Vitals</span><div class="bar-track"><div class="bar-fill vitals" style="width:86%"></div></div><span class="bar-val">0.86</span></div>
+      </div>
+      <div class="score"><div class="pct">93%</div><div class="lbl">Match</div></div>
+      <div class="chevron">›</div>
+    </div>
+
+    <!-- Match 4 -->
+    <div class="match-card" onclick="openPatient('PT-1240')">
+      <div class="rank">4</div>
+      <div class="info">
+        <div class="name">Kabir Williams <span class="pid">· PT-1240</span></div>
+        <span class="illness-pill">Common cold</span>
+      </div>
+      <div class="bars">
+        <div class="bar-row"><span class="bar-label">Symptoms</span><div class="bar-track"><div class="bar-fill symptom" style="width:100%"></div></div><span class="bar-val">1.00</span></div>
+        <div class="bar-row"><span class="bar-label">Vitals</span><div class="bar-track"><div class="bar-fill vitals" style="width:85%"></div></div><span class="bar-val">0.85</span></div>
+      </div>
+      <div class="score"><div class="pct">93%</div><div class="lbl">Match</div></div>
+      <div class="chevron">›</div>
+    </div>
+
+    <!-- Match 5 -->
+    <div class="match-card" onclick="openPatient('PT-1308')">
+      <div class="rank">5</div>
+      <div class="info">
+        <div class="name">Amara Jackson <span class="pid">· PT-1308</span></div>
+        <span class="illness-pill">Common cold</span>
+      </div>
+      <div class="bars">
+        <div class="bar-row"><span class="bar-label">Symptoms</span><div class="bar-track"><div class="bar-fill symptom" style="width:100%"></div></div><span class="bar-val">1.00</span></div>
+        <div class="bar-row"><span class="bar-label">Vitals</span><div class="bar-track"><div class="bar-fill vitals" style="width:85%"></div></div><span class="bar-val">0.85</span></div>
+      </div>
+      <div class="score"><div class="pct">93%</div><div class="lbl">Match</div></div>
+      <div class="chevron">›</div>
+    </div>
+
+    <a href="form.html" class="back-link">← Back to patient intake</a>
+  </div>
+
+  <div class="disclaimer">
+    Synthetic / educational use only. This is not a real medical tool and is not medical advice.
+  </div>
+
+  <!-- Patient detail modal -->
+  <div class="overlay" id="overlay" onclick="closeIfBackdrop(event)">
+    <div class="modal" id="modal"></div>
+  </div>
+
+  <script>
+    // Real records for the 5 matched patients (loaded from the database).
+    const PATIENTS = {
+      "PT-1001": { name: "Emily Carter", illness: "Common cold", age: 19, sex: "Female", weight: 58,
+        symptoms: "Runny nose, sore throat, mild cough, fatigue", history: "No major medical history",
+        consciousness: "Alert and oriented x3", temp: 37.2, hr: 82, rr: 16, sys: 112, dia: 72, spo2: 98,
+        egfr: 105, glucose: 5.1, pain: 2, medAllergies: "None recorded", foodAllergies: "Peanuts",
+        dosage: "Acetaminophen 500 mg PO every 6 hours as needed for 48 hours; saline nasal spray 1-2 sprays per nostril as needed",
+        reasoning: "Common cold is usually viral, so supportive care targets fever, sore throat, and congestion while avoiding unnecessary antibiotics.",
+        impact: "Supportive care usually appropriate; avoid unnecessary antibiotics; encourage fluids and rest." },
+      "PT-1226": { name: "Aisha Martin", illness: "Common cold", age: 34, sex: "Male", weight: 68,
+        symptoms: "Runny nose, sore throat, mild cough, fatigue", history: "Peptic ulcer disease",
+        consciousness: "Alert and oriented x3", temp: 37.5, hr: 86, rr: 15, sys: 106, dia: 63, spo2: 97,
+        egfr: 97, glucose: 4.3, pain: 2, medAllergies: "Metronidazole", foodAllergies: "Bee stings",
+        dosage: "Supportive care: oral fluids/rest for 3-5 days; acetaminophen 500 mg PO q6h PRN fever/pain, max 3,000 mg/day if approved",
+        reasoning: "Likely viral URI; supportive care is preferred and antibiotics are not routinely indicated unless bacterial features develop.",
+        impact: "Avoid NSAIDs if possible; consider GI risk with pain/fever medications." },
+      "PT-1224": { name: "Anika Hassan", illness: "Common cold", age: 45, sex: "Male", weight: 66,
+        symptoms: "Runny nose, sore throat, mild cough, fatigue", history: "Type 2 diabetes",
+        consciousness: "Alert but anxious", temp: 37.0, hr: 82, rr: 15, sys: 110, dia: 84, spo2: 99,
+        egfr: 107, glucose: 5.6, pain: 3, medAllergies: "Ibuprofen", foodAllergies: "Peanuts",
+        dosage: "Supportive care: oral fluids/rest for 3-5 days; acetaminophen 500 mg PO q6h PRN fever/pain, max 3,000 mg/day if approved",
+        reasoning: "Likely viral URI; supportive care is preferred and antibiotics are not routinely indicated unless bacterial features develop.",
+        impact: "Monitor glucose closely during infection; steroids and acute illness may raise blood glucose." },
+      "PT-1240": { name: "Kabir Williams", illness: "Common cold", age: 86, sex: "Male", weight: 100,
+        symptoms: "Runny nose, sore throat, mild cough, fatigue", history: "Immunocompromised due to chemotherapy",
+        consciousness: "Oriented to person and place", temp: 37.0, hr: 76, rr: 13, sys: 127, dia: 72, spo2: 97,
+        egfr: 101, glucose: 5.9, pain: 3, medAllergies: "None recorded", foodAllergies: "Bee stings",
+        dosage: "Supportive care: oral fluids/rest for 3-5 days; acetaminophen 500 mg PO q6h PRN fever/pain, max 3,000 mg/day if approved",
+        reasoning: "Likely viral URI; supportive care is preferred and antibiotics are not routinely indicated unless bacterial features develop.",
+        impact: "Lower threshold for escalation; infection can progress quickly." },
+      "PT-1308": { name: "Amara Jackson", illness: "Common cold", age: 60, sex: "Male", weight: 87,
+        symptoms: "Runny nose, sore throat, mild cough, fatigue", history: "CKD and heart failure",
+        consciousness: "Alert but anxious", temp: 37.3, hr: 75, rr: 12, sys: 122, dia: 76, spo2: 99,
+        egfr: 93, glucose: 5.0, pain: 3, medAllergies: "Sulfa drugs", foodAllergies: "Bee stings",
+        dosage: "Supportive care: oral fluids/rest for 3-5 days; acetaminophen 500 mg PO q6h PRN fever/pain, max 3,000 mg/day if approved",
+        reasoning: "Likely viral URI; supportive care is preferred and antibiotics are not routinely indicated unless bacterial features develop.",
+        impact: "Renal dosing and cautious fluid management are important." }
+    };
+
+    function openPatient(pid) {
+      const p = PATIENTS[pid];
+      if (!p) return;
+      document.getElementById("modal").innerHTML = `
+        <div class="modal-header">
+          <div>
+            <div class="name">${p.name} <span class="pid">· ${pid}</span></div>
+            <span class="illness-pill">${p.illness}</span>
+          </div>
+          <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="detail-section">
+            <h3>Patient Information</h3>
+            <div class="detail-grid">
+              <div class="detail-item"><span class="k">Age</span><span class="v">${p.age}</span></div>
+              <div class="detail-item"><span class="k">Sex</span><span class="v">${p.sex}</span></div>
+              <div class="detail-item"><span class="k">Weight</span><span class="v">${p.weight} kg</span></div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3>Symptoms</h3>
+            <p class="note-text">${p.symptoms}</p>
+          </div>
+
+          <div class="detail-section">
+            <h3>Vital Signs</h3>
+            <div class="detail-grid">
+              <div class="detail-item"><span class="k">Temperature</span><span class="v">${p.temp} °C</span></div>
+              <div class="detail-item"><span class="k">Heart Rate</span><span class="v">${p.hr} bpm</span></div>
+              <div class="detail-item"><span class="k">Respiratory Rate</span><span class="v">${p.rr} bpm</span></div>
+              <div class="detail-item"><span class="k">Blood Pressure</span><span class="v">${p.sys}/${p.dia} mmHg</span></div>
+              <div class="detail-item"><span class="k">SpO₂</span><span class="v">${p.spo2}%</span></div>
+              <div class="detail-item"><span class="k">Pain</span><span class="v">${p.pain}/10</span></div>
+              <div class="detail-item"><span class="k">eGFR</span><span class="v">${p.egfr} mL/min</span></div>
+              <div class="detail-item"><span class="k">Blood Glucose</span><span class="v">${p.glucose} mmol/L</span></div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3>Allergies &amp; History</h3>
+            <div class="detail-grid two">
+              <div class="detail-item"><span class="k">Medication Allergies</span><span class="v">${p.medAllergies}</span></div>
+              <div class="detail-item"><span class="k">Food / Other Allergies</span><span class="v">${p.foodAllergies}</span></div>
+              <div class="detail-item"><span class="k">Consciousness / Orientation</span><span class="v">${p.consciousness}</span></div>
+              <div class="detail-item"><span class="k">Medical History</span><span class="v">${p.history}</span></div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3>Medication &amp; Dosage</h3>
+            <div class="med-box">
+              <div class="k">Medication given</div>
+              <div class="dose">${p.dosage}</div>
+              <div class="reason-k">Reasoning</div>
+              <div class="reason">${p.reasoning}</div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3>Treatment Impact Notes</h3>
+            <p class="note-text">${p.impact}</p>
+          </div>
+        </div>
+      `;
+      document.getElementById("overlay").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("overlay").classList.remove("open");
+    }
+
+    function closeIfBackdrop(event) {
+      if (event.target.id === "overlay") closeModal();
+    }
+
+    // Close on Escape key.
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+  </script>
+</body>
+</html>

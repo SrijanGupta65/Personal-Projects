@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Pharmaceutical Bioinformatics</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #eef4fb 0%, #dbe8f7 100%);
+      color: #1f2d3d;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .title {
+      font-size: 2.6rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: #5b6b7d;
+      max-width: 520px;
+      margin-bottom: 40px;
+      line-height: 1.5;
+    }
+
+    .start-btn {
+      display: inline-block;
+      text-decoration: none;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: #2f6fed;
+      border: none;
+      border-radius: 10px;
+      padding: 16px 32px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(47, 111, 237, 0.3);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .start-btn:hover {
+      background: #245cd0;
+      transform: translateY(-2px);
+    }
+
+    .disclaimer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff6e5;
+      color: #8a6d3b;
+      font-size: 0.8rem;
+      padding: 10px 16px;
+      border-top: 1px solid #f0dcae;
+    }
+  </style>
+</head>
+<body>
+  <h1 class="title">AI Pharmaceutical Bioinformatics</h1>
+  <p class="subtitle">
+    A clinical decision-support prototype. Enter a new patient's vitals and
+    symptoms to review medically similar past cases.
+  </p>
+
+  <a href="form.html" class="start-btn">Click here to start diagnosing</a>
+
+  <div class="disclaimer">
+    Synthetic / educational use only. This is not a real medical tool and is not medical advice.
+  </div>
+</body>
+</html>
