@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Treatment Plan — AI Pharmaceutical Bioinformatics</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #eef4fb 0%, #dbe8f7 100%);
+      color: #1f2d3d;
+      padding: 40px 24px 80px;
+    }
+
+    .wrap { max-width: 720px; margin: 0 auto; }
+
+    .page-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin-bottom: 6px;
+    }
+    .page-subtitle { color: #5b6b7d; font-size: 0.95rem; margin-bottom: 24px; }
+
+    /* Patient recap */
+    .query-card {
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(31, 45, 61, 0.10);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      border-left: 4px solid #2f6fed;
+    }
+    .query-card h2 {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;
+      color: #2f6fed; margin-bottom: 10px;
+    }
+    .query-card .name { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+    .query-card .pid { color: #94a3b4; font-weight: 500; font-size: 0.85rem; }
+    .query-symptoms { font-size: 0.95rem; color: #38495c; margin-top: 8px; line-height: 1.5; }
+
+    /* Success banner */
+    .saved-banner {
+      background: #eaf3ec;
+      border: 1px solid #cfe6d5;
+      color: #2f6b45;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    /* Form card */
+    .form-card {
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(31, 45, 61, 0.10);
+      padding: 24px;
+      border-left: 4px solid #3f8f57;
+    }
+    .form-card h2 {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;
+      color: #3f8f57; margin-bottom: 18px;
+    }
+
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block; font-size: 0.82rem; font-weight: 600;
+      color: #47576a; margin-bottom: 6px;
+    }
+    .field input, .field textarea {
+      width: 100%; font-size: 0.95rem; color: #1f2d3d;
+      padding: 11px 14px; border: 1px solid #d4dde8; border-radius: 10px;
+      font-family: inherit; background: #fbfcfe;
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none; border-color: #2f6fed; background: #ffffff;
+    }
+    .field textarea { resize: vertical; min-height: 70px; }
+    .field .hint { font-size: 0.78rem; color: #94a3b4; margin-top: 5px; }
+
+    .submit-btn {
+      background: #2f6fed; color: #ffffff; border: none;
+      font-weight: 700; font-size: 0.95rem; cursor: pointer;
+      padding: 12px 24px; border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(47, 111, 237, 0.28);
+      transition: background 0.15s ease;
+    }
+    .submit-btn:hover { background: #245bd0; }
+
+    .back-link {
+      display: inline-block; margin-top: 20px;
+      color: #2f6fed; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .disclaimer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff6e5; color: #8a6d3b; font-size: 0.8rem;
+      text-align: center; padding: 10px 16px; border-top: 1px solid #f0dcae;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 class="page-title">Treatment Plan</h1>
+    <p class="page-subtitle">Record the plan for this patient. All fields are editable and stay a support tool, not a prescription.</p>
+
+    {% if saved %}
+    <div class="saved-banner">✓ Treatment plan saved for {{ patient_id }}.</div>
+    {% endif %}
+
+    <!-- Patient recap -->
+    <div class="query-card">
+      <h2>Patient</h2>
+      <div class="name">
+        {{ (pending.patient_name if pending and pending.patient_name else 'Unknown') }}
+        <span class="pid">· {{ patient_id }}</span>
+      </div>
+      {% if pending and pending.symptoms %}
+      <div class="query-symptoms">{{ pending.symptoms }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Treatment plan form -->
+    <div class="form-card">
+      <h2>Enter Treatment Plan</h2>
+      <form method="POST" action="/treatment/{{ patient_id }}">
+        <div class="field">
+          <label for="predicted_illness">Predicted illness</label>
+          <input type="text" id="predicted_illness" name="predicted_illness"
+                 value="{{ (pending.predicted_illness if pending and pending.predicted_illness else illness) }}" />
+          <div class="hint">Pre-filled from the model estimate — edit if needed.</div>
+        </div>
+
+        <div class="field">
+          <label for="prescribed_drug">Drug prescribed</label>
+          <input type="text" id="prescribed_drug" name="prescribed_drug"
+                 value="{{ (pending.prescribed_drug if pending and pending.prescribed_drug else '') }}" />
+        </div>
+
+        <div class="field">
+          <label for="dosage">Dosage</label>
+          <textarea id="dosage" name="dosage">{{ (pending.dosage if pending and pending.dosage else '') }}</textarea>
+          <div class="hint">e.g. dose amount, route, and frequency.</div>
+        </div>
+
+        <button type="submit" class="submit-btn">Save Treatment Plan</button>
+      </form>
+    </div>
+
+    <a href="/form" class="back-link">← Back to patient intake</a>
+  </div>
+
+  <div class="disclaimer">
+    Synthetic / educational use only. This is not a real medical tool and is not medical advice.
+  </div>
+</body>
+</html>

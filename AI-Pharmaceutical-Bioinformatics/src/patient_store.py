@@ -142,6 +142,40 @@ def add_patient(patient: dict) -> int:
     return add_patients(pd.DataFrame([patient]))
 
 
+# Full readable columns for showing a matched patient's detail view.
+DETAIL_COLS = [
+    "patient_id", "patient_name", "age", "sex", "weight_kg",
+    "symptoms", "medical_history", "consciousness_orientation",
+    "temperature_c", "heart_rate_bpm", "systolic_bp_mmhg", "diastolic_bp_mmhg",
+    "spo2_percent", "respiratory_rate_bpm", "egfr_ml_min", "blood_glucose_mmol_l",
+    "pain_0_10", "medication_allergies", "food_other_allergies",
+    "primary_illness", "treatment_impact_notes",
+    "medication_dosage_fixed_period", "medication_reasoning",
+]
+
+
+def get_patients_by_ids(patient_ids) -> dict:
+    """
+    Fetch full records for the given patient_ids, keyed by patient_id.
+
+    Args:
+        patient_ids: iterable of patient_id strings.
+
+    Returns:
+        Dict mapping patient_id -> dict of that patient's DETAIL_COLS.
+    """
+    ids = list(patient_ids)
+    if not ids:
+        return {}
+    query = f"SELECT {', '.join(DETAIL_COLS)} FROM patients WHERE patient_id = ANY(%s);"
+    with db.get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(query, (ids,))
+            rows = cur.fetchall()
+            colnames = [desc[0] for desc in cur.description]
+    return {row[0]: dict(zip(colnames, row)) for row in rows}
+
+
 def load_training_data() -> pd.DataFrame:
     """
     Read all patients back as a model-ready DataFrame.

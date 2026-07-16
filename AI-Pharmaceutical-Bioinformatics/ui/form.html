@@ -141,21 +141,21 @@
       Enter the patient's details below to find medically similar past cases.
     </p>
 
-    <form>
+    <form method="POST" action="/diagnose">
       <fieldset>
         <legend>Patient Information</legend>
         <div class="grid">
           <div class="field">
             <label>Patient Name</label>
-            <input type="text" placeholder="e.g. Jane Doe" />
+            <input type="text" name="Patient_Name" placeholder="e.g. Jane Doe" />
           </div>
           <div class="field">
             <label>Age <span class="unit">(years)</span></label>
-            <input type="number" min="0" max="120" placeholder="e.g. 54" />
+            <input type="number" name="Age" min="0" max="120" placeholder="e.g. 54" />
           </div>
           <div class="field">
             <label>Sex</label>
-            <select>
+            <select name="Sex">
               <option value="" disabled selected>Select…</option>
               <option>Female</option>
               <option>Male</option>
@@ -164,7 +164,7 @@
           </div>
           <div class="field">
             <label>Weight <span class="unit">(kg)</span></label>
-            <input type="number" min="0" step="0.1" placeholder="e.g. 70" />
+            <input type="number" name="Weight_kg" min="0" step="0.1" placeholder="e.g. 70" />
           </div>
         </div>
       </fieldset>
@@ -174,7 +174,7 @@
         <div class="grid">
           <div class="field full">
             <label>Reported / observed symptoms</label>
-            <textarea placeholder="e.g. Runny nose, sore throat, mild cough, fatigue"></textarea>
+            <textarea name="Symptoms" placeholder="e.g. Runny nose, sore throat, mild cough, fatigue"></textarea>
           </div>
         </div>
       </fieldset>
@@ -184,39 +184,39 @@
         <div class="grid grid-3">
           <div class="field">
             <label>Temperature <span class="unit">(°C)</span></label>
-            <input type="number" step="0.1" placeholder="37.0" />
+            <input type="number" name="Temperature_C" step="0.1" placeholder="37.0" />
           </div>
           <div class="field">
             <label>Heart Rate <span class="unit">(bpm)</span></label>
-            <input type="number" placeholder="80" />
+            <input type="number" name="Heart_Rate_bpm" placeholder="80" />
           </div>
           <div class="field">
             <label>Respiratory Rate <span class="unit">(bpm)</span></label>
-            <input type="number" placeholder="16" />
+            <input type="number" name="Respiratory_Rate_bpm" placeholder="16" />
           </div>
           <div class="field">
             <label>Systolic BP <span class="unit">(mmHg)</span></label>
-            <input type="number" placeholder="120" />
+            <input type="number" name="Systolic_BP_mmHg" placeholder="120" />
           </div>
           <div class="field">
             <label>Diastolic BP <span class="unit">(mmHg)</span></label>
-            <input type="number" placeholder="80" />
+            <input type="number" name="Diastolic_BP_mmHg" placeholder="80" />
           </div>
           <div class="field">
             <label>SpO₂ <span class="unit">(%)</span></label>
-            <input type="number" min="0" max="100" placeholder="98" />
+            <input type="number" name="SpO2_percent" min="0" max="100" placeholder="98" />
           </div>
           <div class="field">
             <label>eGFR <span class="unit">(mL/min)</span></label>
-            <input type="number" placeholder="90" />
+            <input type="number" name="eGFR_mL_min" placeholder="90" />
           </div>
           <div class="field">
             <label>Blood Glucose <span class="unit">(mmol/L)</span></label>
-            <input type="number" step="0.1" placeholder="5.5" />
+            <input type="number" name="Blood_Glucose_mmol_L" step="0.1" placeholder="5.5" />
           </div>
           <div class="field">
             <label>Pain <span class="unit">(0–10)</span></label>
-            <input type="number" min="0" max="10" placeholder="2" />
+            <input type="number" name="Pain_0_10" min="0" max="10" placeholder="2" />
           </div>
         </div>
       </fieldset>
@@ -226,26 +226,26 @@
         <div class="grid">
           <div class="field">
             <label>Medication Allergies</label>
-            <input type="text" placeholder="e.g. Penicillin (or None)" />
+            <input type="text" name="Medication_Allergies" placeholder="e.g. Penicillin (or None)" />
           </div>
           <div class="field">
             <label>Food / Other Allergies</label>
-            <input type="text" placeholder="e.g. Peanuts (or None)" />
+            <input type="text" name="Food_Other_Allergies" placeholder="e.g. Peanuts (or None)" />
           </div>
           <div class="field">
             <label>Consciousness / Orientation</label>
-            <input type="text" placeholder="e.g. Alert and oriented" />
+            <input type="text" name="Consciousness_Orientation" placeholder="e.g. Alert and oriented" />
           </div>
           <div class="field full">
             <label>Medical History</label>
-            <textarea placeholder="e.g. Hypertension, type 2 diabetes"></textarea>
+            <textarea name="Medical_History" placeholder="e.g. Hypertension, type 2 diabetes"></textarea>
           </div>
         </div>
       </fieldset>
 
       <div class="actions">
-        <a href="index.html" class="btn btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center;">Cancel</a>
-        <a href="results.html" class="btn btn-primary" style="text-decoration:none; display:inline-flex; align-items:center;">Diagnose</a>
+        <a href="/" class="btn btn-secondary" style="text-decoration:none; display:inline-flex; align-items:center;">Cancel</a>
+        <button type="submit" class="btn btn-primary">Diagnose</button>
       </div>
     </form>
   </div>
