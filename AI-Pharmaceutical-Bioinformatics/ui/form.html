@@ -122,6 +122,52 @@
     }
     .btn-primary:hover { background: #245cd0; transform: translateY(-2px); }
 
+    /* Demo patient shortcuts (for showcasing the app) */
+    .demo-box {
+      background: #f4f8ff;
+      border: 1px solid #dbe6fa;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 26px;
+    }
+
+    .demo-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #2f6fed;
+      margin-bottom: 10px;
+    }
+
+    .demo-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .demo-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #2f6fed;
+      background: #ffffff;
+      border: 1px solid #c9dbf7;
+      border-radius: 999px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: background 0.15s ease, border 0.15s ease;
+    }
+
+    .demo-btn:hover { background: #e8f0ff; border-color: #2f6fed; }
+    .demo-btn .demo-btn-sub { color: #7b8ca0; font-weight: 500; }
+
+    .demo-hint {
+      font-size: 0.8rem;
+      color: #7b8ca0;
+      margin-top: 10px;
+    }
+
     .disclaimer {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -140,6 +186,27 @@
     <p class="page-subtitle">
       Enter the patient's details below to find medically similar past cases.
     </p>
+
+    <div class="demo-box">
+      <div class="demo-label">Try a sample patient</div>
+      <div class="demo-buttons">
+        <button type="button" class="demo-btn" onclick="fillDemo(0)">
+          Margaret Ellis <span class="demo-btn-sub">· 71 F</span>
+        </button>
+        <button type="button" class="demo-btn" onclick="fillDemo(1)">
+          Daniel Okafor <span class="demo-btn-sub">· 34 M</span>
+        </button>
+        <button type="button" class="demo-btn" onclick="fillDemo(2)">
+          Priya Raman <span class="demo-btn-sub">· 58 F</span>
+        </button>
+        <button type="button" class="demo-btn" onclick="fillDemo(3)">
+          Tom Becker <span class="demo-btn-sub">· 66 M</span>
+        </button>
+      </div>
+      <p class="demo-hint">
+        Fills the form with a synthetic example. Review it, then press Diagnose.
+      </p>
+    </div>
 
     <form method="POST" action="/diagnose">
       <fieldset>
@@ -253,5 +320,108 @@
   <div class="disclaimer">
     Synthetic / educational use only. This is not a real medical tool and is not medical advice.
   </div>
+
+  <script>
+    // Synthetic demo patients used to showcase the app. Each object maps a form
+    // field name to the value that field should be filled with.
+    var DEMO_PATIENTS = [
+      {
+        Patient_Name: "Margaret Ellis",
+        Age: 71,
+        Sex: "Female",
+        Weight_kg: 64,
+        Symptoms: "Fever, productive cough, shortness of breath, chest discomfort, reduced appetite, fatigue",
+        Temperature_C: 38.9,
+        Heart_Rate_bpm: 112,
+        Respiratory_Rate_bpm: 27,
+        Systolic_BP_mmHg: 132,
+        Diastolic_BP_mmHg: 78,
+        SpO2_percent: 90,
+        eGFR_mL_min: 62,
+        Blood_Glucose_mmol_L: 7.4,
+        Pain_0_10: 4,
+        Medication_Allergies: "Penicillin",
+        Food_Other_Allergies: "None",
+        Consciousness_Orientation: "Alert and oriented",
+        Medical_History: "Type 2 diabetes, hypertension"
+      },
+      {
+        Patient_Name: "Daniel Okafor",
+        Age: 34,
+        Sex: "Male",
+        Weight_kg: 82,
+        Symptoms: "Runny nose, sneezing, sore throat, mild dry cough, slight headache",
+        Temperature_C: 37.2,
+        Heart_Rate_bpm: 76,
+        Respiratory_Rate_bpm: 16,
+        Systolic_BP_mmHg: 118,
+        Diastolic_BP_mmHg: 74,
+        SpO2_percent: 98,
+        eGFR_mL_min: 98,
+        Blood_Glucose_mmol_L: 5.1,
+        Pain_0_10: 2,
+        Medication_Allergies: "None",
+        Food_Other_Allergies: "None",
+        Consciousness_Orientation: "Alert and oriented",
+        Medical_History: "No significant medical history"
+      },
+      {
+        Patient_Name: "Priya Raman",
+        Age: 58,
+        Sex: "Female",
+        Weight_kg: 70,
+        Symptoms: "Burning pain when urinating, frequent urgency, cloudy urine, lower abdominal discomfort, low-grade fever",
+        Temperature_C: 38.0,
+        Heart_Rate_bpm: 92,
+        Respiratory_Rate_bpm: 18,
+        Systolic_BP_mmHg: 126,
+        Diastolic_BP_mmHg: 80,
+        SpO2_percent: 97,
+        eGFR_mL_min: 54,
+        Blood_Glucose_mmol_L: 6.3,
+        Pain_0_10: 5,
+        Medication_Allergies: "Sulfa drugs",
+        Food_Other_Allergies: "Shellfish",
+        Consciousness_Orientation: "Alert and oriented",
+        Medical_History: "Recurrent urinary tract infections, chronic kidney disease stage 3"
+      },
+      {
+        Patient_Name: "Tom Becker",
+        Age: 66,
+        Sex: "Male",
+        Weight_kg: 78,
+        Symptoms: "Shortness of breath, wheezing, chest tightness, productive cough, fatigue",
+        Temperature_C: 37.6,
+        Heart_Rate_bpm: 102,
+        Respiratory_Rate_bpm: 28,
+        Systolic_BP_mmHg: 144,
+        Diastolic_BP_mmHg: 88,
+        SpO2_percent: 88,
+        eGFR_mL_min: 71,
+        Blood_Glucose_mmol_L: 5.9,
+        Pain_0_10: 3,
+        Medication_Allergies: "None",
+        Food_Other_Allergies: "None",
+        Consciousness_Orientation: "Alert but anxious",
+        Medical_History: "COPD, 40 pack-year smoking history, high cholesterol"
+      }
+    ];
+
+    // Fill every form field from the chosen demo patient.
+    // This only fills the form -- it never submits it.
+    function fillDemo(index) {
+      var patient = DEMO_PATIENTS[index];
+      var form = document.querySelector("form");
+
+      for (var fieldName in patient) {
+        var input = form.elements[fieldName];
+        if (input) {
+          input.value = patient[fieldName];
+        }
+      }
+
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  </script>
 </body>
 </html>

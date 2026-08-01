@@ -1,0 +1,39 @@
+# Files that should NOT be copied into the Docker image.
+# Keeping these out makes the image much smaller and the build faster.
+
+# Local virtual environment (the image installs its own packages)
+venv/
+
+# Secrets -- DATABASE_URL is provided as an environment variable on AWS
+.env
+
+# Git history
+.git/
+.gitignore
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Notebooks and their checkpoints (development only)
+notebooks/
+.ipynb_checkpoints/
+
+# Datasets -- the app reads patients from Postgres, not from CSV
+data/
+
+# Project docs and tests
+docs/
+test/
+README.md
+CLAUDE.md
+
+# Local-only tooling
+docker-compose.yml
+db/
+scripts/
+retrain.py
+train.py
+
+# OS junk
+.DS_Store

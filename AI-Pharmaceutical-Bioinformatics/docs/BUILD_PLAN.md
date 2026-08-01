@@ -17,7 +17,12 @@
 
 ---
 
-## Current state (as of 2026-07-02)
+## Current state (as of 2026-07-31)
+
+> **Phases 1–4 are DONE and verified end to end. Phase 5a (Dockerize) is DONE.
+> Phase 5b (AWS deployment) is the next thing to build — it is the first step
+> that costs money, so get explicit approval before creating resources.**
+
 
 **Data & DB**
 - Postgres + pgvector running locally via `docker-compose.yml` (image
@@ -47,17 +52,44 @@
   labels.json, metrics.json). `MIN_PER_CLASS = 10`.
 - `train.py` / `retrain.py` — entry points that call `train_and_save()`.
 
-**UI (static, in `ui/`)** — clean design, blue/white theme, disclaimer footer.
-- `index.html` — landing page → button links to `form.html`.
-- `form.html` — patient intake form (all clinician-entered fields) → "Diagnose"
-  button links to `results.html`. **No `name` attributes on inputs yet.**
-- `results.html` — New Patient recap, **Predicted Diagnosis** section
-  (hardcoded), 5 **Closest Matches** cards, click a card → modal with the
-  patient's full organized record incl. highlighted Medication & Dosage.
-  All data is currently **hardcoded** from a real run (PT-1001 etc.).
+**UI (Jinja2 templates in `ui/`)** — clean design, blue/white theme, disclaimer
+footer. Served by `app.py`; all pages are live (Phases 1–4 are done).
+- `index.html` — landing page → button links to `/form`.
+- `form.html` — patient intake form, `method="POST" action="/diagnose"`, every
+  input has a `name` matching the CSV column. Also has a **"Try a sample
+  patient"** row of 4 buttons (added 2026-07-31) that fill all 18 fields from
+  synthetic demo patients for showcasing. They are `type="button"` and only
+  fill the form — the user still clicks Diagnose. The 4 cases predict
+  Pneumonia / Common cold / UTI / COPD exacerbation at 94–99% confidence.
+  **Their symptom text deliberately uses the dataset's controlled vocabulary**
+  ("productive cough", "chest discomfort", "wheezing"); free-prose wording made
+  two of them mispredict.
+- `results.html` — New Patient recap, live **Predicted Diagnosis** from
+  `src/predict.py`, 5 live **Closest Matches** cards, modal with the patient's
+  full record. → "Create Treatment Plan" button.
+- `treatment_plan.html` — records illness/drug/dosage onto the pending patient.
 
-**Key gap:** the UI is static. Nothing connects the form to the Python
-functions or the DB. That is what this plan builds.
+**App layer**
+- `app.py` — FastAPI. Routes: `GET /`, `GET /form`, `POST /diagnose`,
+  `GET /treatment/{id}`, `POST /treatment/{id}`.
+- `src/predict.py` — loads the newest run from `outputs/illness_classifier/`,
+  caches the model, returns top illness + confidence + alternatives.
+- `src/pending_store.py` — `add_pending_patient()` / `get_pending_patient()` /
+  `update_treatment_plan()` against the `pending_patients` table.
+
+**Known gaps / decisions still open**
+- **No duplicate handling on intake.** Every Diagnose click inserts a new row
+  with a fresh random `PEND-<8 hex>` id. Nothing checks whether that patient
+  already exists, unlike `patient_store.add_patients()` which dedups via
+  `ON CONFLICT (patient_id) DO NOTHING`. Submitting the same demo patient 5
+  times gives 5 rows.
+- **`requirements.txt` is unpinned.** `requirements-runtime.txt` is pinned, but
+  a fresh `pip install -r requirements.txt` on another machine could pull
+  pgvector 0.5.0 and break similarity search (see Phase 5a).
+- **CSS is still inline in all 4 pages** — open question #3 below is now
+  overdue.
+- **Only 2 tables, not 3.** `load_training_data()` reads `patients`, which
+  holds `Patient_Name`, so the model still trains on PII. Phase 6 splits this.
 
 ---
 
@@ -187,16 +219,68 @@ never from `pending_patients`.
 
 ### Phase 5 — Dockerize + deploy to AWS
 **Goal:** the app runs on AWS with RDS.
-- **New:** `Dockerfile` for the app (Python + deps + model files + uvicorn).
-  Consider a multi-stage build; pre-download the sentence-transformer model into
-  the image so cold starts don't fetch it.
-- **New:** `.dockerignore` (venv, data, .git, __pycache__, outputs if large).
-- **DB:** create **AWS RDS Postgres**, enable pgvector
-  (`CREATE EXTENSION vector;`), run `db/schema.sql`, load data. Set the app's
-  `DATABASE_URL` to the RDS endpoint (via App Runner env vars / secrets).
-- **Deploy:** push image to ECR → **AWS App Runner** service from that image.
-  Alternative: Elastic Beanstalk (Docker platform).
+
+#### 5a — Dockerize (DONE, 2026-07-31)
+- **`Dockerfile`** — `python:3.12-slim`, installs CPU-only torch first (the
+  default install pulls the ~2.5GB CUDA build, useless with no GPU), then
+  `requirements-runtime.txt`. Pre-downloads `all-MiniLM-L6-v2` at build time so
+  the first request on a fresh server doesn't stall on a download. Copies
+  `app.py`, `src/`, `ui/`, `outputs/`. Runs uvicorn on `0.0.0.0:8000`.
+- **`.dockerignore`** — excludes `venv/`, `.env`, `.git/`, `data/`,
+  `notebooks/`, docs, and the local-only tooling (`docker-compose.yml`, `db/`,
+  `scripts/`, `retrain.py`, `train.py`).
+- **`requirements-runtime.txt`** — serving-only deps, no jupyter/matplotlib/
+  seaborn. **Versions are pinned to the local venv.** This matters: the first
+  build was unpinned, pulled `pgvector` 0.5.0 (venv has 0.4.2), and similarity
+  search crashed at `similar_patients.py:89` — 0.5.0 returns `Vector` objects
+  where `np.linalg.norm` expects numpy arrays.
+- **Note:** the image uses **Python 3.12**, not the venv's 3.14, because torch's
+  Linux wheel coverage for 3.14 was uncertain. Untested on 3.14.
+- **Verified:** both `nurseassist-app:latest` (arm64) and
+  `nurseassist-app:amd64` build and run against the local Postgres. All four
+  demo patients return the same predictions as the local server, and the
+  treatment-plan save returns 200. The amd64 image is confirmed `amd64/linux`
+  — App Runner is amd64 while the dev Mac is arm64, so the deploy build **must**
+  use `docker build --platform linux/amd64` or the container dies with
+  `exec format error`.
+
+#### 5b — AWS deployment (NOT STARTED — first billable step)
+AWS CLI is configured with profile **`pharmaai`** (IAM user `PharmaAI`,
+account `738107485501`, region `us-east-1`). The user's `default` profile is a
+separate practice user and should not be used for this project.
+- **RDS:** create Postgres (planned: `db.t4g.micro`, 20GB — dataset is ~2MB).
+  Then `CREATE EXTENSION vector;`, run `db/schema.sql`, and load patients by
+  running `scripts/load_csv_to_db.py` with `DATABASE_URL` pointed at RDS (no
+  code change needed).
+- **ECR:** create repo, build with `--platform linux/amd64`, push.
+- **App Runner:** service from the ECR image, port 8000. Put `DATABASE_URL` in
+  **Secrets Manager** rather than a plaintext env var — it contains the DB
+  password.
+- **VPC connector:** App Runner runs *outside* the VPC and RDS lives *inside*
+  one, so by default they cannot talk (fails as a generic connection timeout).
+  Attach a VPC connector and allow 5432 from it to the RDS security group. Do
+  **not** make RDS public — App Runner's egress IPs aren't static, so that means
+  opening `0.0.0.0/0`.
+- **Cost:** ~$20/month total, billed continuously whether or not anyone visits.
+  Check free-tier eligibility first. Fully reversible — deleting the RDS
+  instance and App Runner service stops the charges.
 - **Verify:** public App Runner URL serves the app and talks to RDS.
+
+#### 5c — Run AWS temporarily, then switch back to local (user's plan)
+The user wants AWS live for a while, then torn down to save money, while the
+repo keeps showing the AWS work for recruiters.
+- **No code fork.** `src/db.py` reads `DATABASE_URL` and nothing else decides
+  the database, so local and AWS are the *same* codebase with different config.
+- **While it's live, capture proof** (this is the part that survives teardown):
+  screenshots of the App Runner console, the RDS instance, and the live app on
+  its public URL. Add a README architecture section. A dead link on a résumé is
+  worse than no link, so the screenshots matter more than the URL.
+- **Optional:** write `docs/DEPLOY_AWS.md` *as the deployment happens* (not
+  guessed upfront) so it records what actually worked and doubles as the
+  teardown checklist.
+- **Teardown:** delete RDS + App Runner, set `DATABASE_URL` back to the local
+  Docker URL. `Dockerfile`, `.dockerignore`, `requirements-runtime.txt` and the
+  docs stay in the repo permanently.
 
 ### Phase 6 (future) — Feedback loop + the 3-store split
 **Goal:** confirm outcomes and grow the training data cleanly.
@@ -228,8 +312,15 @@ never from `pending_patients`.
 - **Hosting:** Docker container on AWS App Runner + AWS RDS Postgres.
 
 ## Open questions to confirm at build time
-1. Exact **`Patient_ID` generation** scheme for pending patients.
+1. ~~Exact **`Patient_ID` generation** scheme for pending patients.~~
+   **RESOLVED:** `PEND-<8 hex>` from `uuid4`, in `pending_store._new_id()`.
 2. Which fields count as **PII to strip** for the de-identified training set
    (at minimum `Patient_Name`; likely keep `Patient_ID` only as an internal key).
 3. Whether to **split CSS** into a shared file once there are 4+ pages.
-4. RDS instance size / cost ceiling before deploying.
+   **Now overdue** — there are 4 pages, each with its own inline copy.
+4. RDS instance size / cost ceiling before deploying. **Proposed but not yet
+   confirmed by the user:** `db.t4g.micro`, 20GB, ~$13–15/mo. Check free-tier
+   eligibility first.
+5. **Should intake dedup?** Repeat Diagnose clicks create duplicate pending
+   rows (see Known gaps). Fine for a demo; decide before Phase 6 feedback loop,
+   since duplicates would pollute the training set.
