@@ -55,3 +55,5 @@ When a change touches the gateway, tokens, or delegation, add or update a test t
 
 - Keep the README accurate as the design changes.
 - Ask before adding a new dependency, a new agent role, or a new human checkpoint.
+- **Grow the structure as we build.** Don't scaffold folders or modules ahead of time. When a step needs a new folder or file, tell me first: what it is, why it's needed now, and where it goes.
+- **Don't add security tooling or security features on your own.** I'll ask for them when we reach the security work. Until then, just build what the current step needs.
