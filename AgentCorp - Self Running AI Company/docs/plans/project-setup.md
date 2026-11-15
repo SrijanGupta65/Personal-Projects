@@ -1,6 +1,6 @@
 # Project Setup
 
-> **For Claude Code.** Read `CLAUDE.md` in this folder first.
+> **For Claude Code.**
 >
 > Keep this minimal: just a working Python project with the basic folders. Don't add security tooling, extra dependencies, Docker, CI, or any agent code. Those come later, when I ask for them.
 
