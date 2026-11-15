@@ -1,4 +1,4 @@
-# Prompt 00: Basic Project Setup
+# Project Setup
 
 > **For Claude Code.** Read `CLAUDE.md` in this folder first.
 >
