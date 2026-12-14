@@ -393,7 +393,7 @@ $('#back').onclick=()=>{
   if(!cine)return;$('#fast').style.display='none';
   if(cine.kind)return lapBack();
   if(cine.flat){if($('#page').style.visibility==='visible'){pageAt(0);return asking(true)}return endCine()}
-  if(cine.doc&&!cine.ret&&cine.dir>0){cine.ret=true;cine.next=null;cine.dir=-1;return asking(true)}
+  if(cine.doc&&!cine.ret&&cine.dir>0){cine.ret=true;cine.next=null;cine.dir=-1;return}
   cine.ret=false;cine.dir=-1;asking(false);
 };
 $('#fast').onclick=()=>{if(cine&&!cine.flat&&!cine.ret){cine.T=cine.kind==='scholar'?SHOLD:cine.kind?(cine.pi!=null?(cine.kind==='judges'?JD:LD):(cine.kind==='judges'?JHOLD:LHOLD)):(cine.doc?cine.D:HOLD);$('#fast').style.display='none'}};
@@ -778,7 +778,7 @@ function start3d(){
     if(cine.ret&&cine.T<=HOLD){cine.doc=cine.next;if(cine.next)setDoc(cine.next);else $('#fast').style.display='none';cine.ret=false;cine.dir=1}
     const T=cine.T,dir=cine.ret?1:cine.dir;
     if(dir<0&&T<=0){endCine();walker.visible=false;return 0}
-    asking(cine.ret?!cine.next:dir>0&&!cine.doc&&T>=ASK);
+    asking(cine.ret?(!cine.next&&T<=5.4):dir>0&&!cine.doc&&T>=ASK);
     if(!cine.doc&&T>=ASK)$('#fast').style.display='none';
     const visH=2*camDist*Math.tan(21*Math.PI/180),visW=visH*cam.aspect;
     const S=Math.min(visH*.8/4,visW*.55/2),startX=-(visW/2+1.3*S);
