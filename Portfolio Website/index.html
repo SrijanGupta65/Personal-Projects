@@ -773,7 +773,7 @@ function start3d(){
     if(isLap){folder.visible=false;paper.visible=false;return playLaptop(dt,t)}
     if(isJ){folder.visible=false;paper.visible=false;return playJudges(dt,t)}
     if(isS){folder.visible=false;paper.visible=false;return playScholar(dt,t)}
-    cine.T=Math.max(0,Math.min(cine.doc?cine.D:HOLD,cine.T+dt*(cine.dir>0?(cine.doc&&cine.T>=HOLD-.01?1.7:1.3):-1.15)));
+    cine.T=Math.max(0,Math.min(cine.doc?cine.D:HOLD,cine.T+dt*(cine.dir>0?(cine.doc&&cine.T>=HOLD-.01?1.25:1.3):-1.15)));
     // the page is back in the folder: wait for a choice, or pull out the one already picked
     if(cine.ret&&cine.T<=HOLD){cine.doc=cine.next;if(cine.next)setDoc(cine.next);else $('#fast').style.display='none';cine.ret=false;cine.dir=1}
     const T=cine.T,dir=cine.ret?1:cine.dir;
