@@ -603,9 +603,8 @@ function paint(w,n){
 
 /* ---------- 3D ---------- */
 function start3d(){
-  const phone=matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<900;   // phones get a lighter render
-  const R3=THREE, renderer=new R3.WebGLRenderer({canvas:cv,antialias:!phone,alpha:true,powerPreference:'high-performance'});
-  let dprNow=Math.min(devicePixelRatio,phone?1.5:2);renderer.setPixelRatio(dprNow);
+  const R3=THREE, renderer=new R3.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   const scene=new R3.Scene();scene.fog=new R3.Fog(0x06080b,9,22);
   const cam=new R3.PerspectiveCamera(42,1,.1,60);
   const RAD=4.1,STEP=1.05,DY=1.35;
@@ -1295,7 +1294,7 @@ function start3d(){
     return hide;
   }
 
-  const COUNT=phone?16000:innerWidth<700?18000:34000;
+  const COUNT=innerWidth<700?18000:34000;
   (AVATAR.model?sampleModelAvatar(AVATAR.model,COUNT).catch(e=>{console.warn('avatar model failed, using default',e);return sampleDefaultAvatar(COUNT)}):Promise.resolve().then(()=>sampleDefaultAvatar(COUNT)))
     .then(d=>{buildAvatar(d);buildWalker(AVATAR.model?d:null);buildCrowd()}).catch(e=>{console.error(e);out=outTarget=1;endIntro()});
   addEventListener('pointermove',e=>mouse3.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2));
@@ -1345,13 +1344,9 @@ function start3d(){
   };
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
-  const clock=new R3.Clock();let vel=0,born=0,lastT=0,fsum=0,fn=0;
+  const clock=new R3.Clock();let vel=0,born=0;
   function frame(){
     requestAnimationFrame(frame);
-    // if frames run slow on this device, lower the render resolution a step at a time (never below 1x)
-    const nowT=performance.now();
-    if(lastT&&nowT-lastT<200){fsum+=nowT-lastT;fn++;if(fn>=60){const avg=fsum/fn;fsum=fn=0;if(avg>26&&dprNow>1){dprNow=Math.max(1,dprNow-.25);renderer.setPixelRatio(dprNow);resize()}}}
-    lastT=nowT;
     const dt=Math.min(clock.getDelta(),.05),t=calm?0:clock.elapsedTime,k=calm?1:1-Math.exp(-dt*6);
     if(!down&&performance.now()-lastInput>260)target+=(Math.round(target)-target)*Math.min(1,dt*8);
     const prev=pos;pos+=(target-pos)*k;
