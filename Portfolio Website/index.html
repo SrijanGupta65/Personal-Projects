@@ -190,18 +190,6 @@ body.cine header,body.cine aside.filters,body.cine .hud{opacity:0;visibility:hid
 #rd .md pre{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:14px 16px;overflow:auto}
 #rd .md pre code{background:none;padding:0}
 #rd .md table{border-collapse:collapse;display:block;overflow:auto}#rd .md th,#rd .md td{border:1px solid #30363d;padding:6px 12px}#rd .md th{background:#161b22}
-@media (max-width:600px){
-#rd .gh:not(.cert){padding:0 64px 0 144px;font-size:0;text-align:center}
-#rd .gh:not(.cert)::after{content:"↗ Open on GitHub";font-size:12px}
-#rd .md table{display:block}
-#rd .md thead{display:none}
-#rd .md tbody,#rd .md tr,#rd .md td{display:block}
-#rd .md tr{border:1px solid #30363d;border-radius:8px;margin:0 0 10px;overflow:hidden}
-#rd .md td{border:0;padding:4px 14px;text-align:left!important}
-#rd .md td:first-child{background:#161b22;border-bottom:1px solid #30363d;padding:9px 14px;font-weight:600}
-#rd .md td:not(:first-child):not([data-label=""])::before{content:attr(data-label);display:block;color:#8b949e;font:11px "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
-#rd .md td:last-child{padding-bottom:12px}
-}
 #rd .md blockquote{border-left:3px solid #30363d;padding:0 1em;color:#9da7b3}
 #rd .md hr{border:0;border-top:1px solid #30363d;margin:22px 0}
 #rd .md img{max-width:100%;border-radius:6px}
@@ -513,7 +501,6 @@ function showReadme(i){
   else{md.innerHTML='<div class="none"><h1></h1><p>This project has no README to show here. Everything about it is on GitHub.</p><p><a class="go" target="_blank" rel="noopener"></a></p></div>';
     md.querySelector('h1').textContent=w.t;const a=md.querySelector('.go');a.href=url;a.textContent='Open on GitHub ↗'}
   md.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
-  md.querySelectorAll('table').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(c=>c.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.label=h.length>2&&h[i]||''))});
   md.querySelectorAll('img').forEach(im=>{im.loading='lazy';im.onerror=()=>im.remove()});
 }
 function rdAt(o){
