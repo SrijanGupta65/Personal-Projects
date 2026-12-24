@@ -66,6 +66,10 @@ def train_and_save():
     """Train the final model, then save the model, labels, and metrics.
 
     Each run writes into its own timestamped folder so earlier runs are kept.
+    This does NOT make the new model active; see model_registry.select_model().
+
+    Returns:
+        The new run's folder name (e.g. "2026-12-09_143015").
     """
     config = load_params()
     X, y = load_dataset()
@@ -99,7 +103,7 @@ def train_and_save():
 
     # Make this run's own folder, named by date and time.
     trained_at = datetime.now()
-    run_dir = RUNS_DIR / trained_at.strftime("%Y-%m-%d_%H%M")
+    run_dir = RUNS_DIR / trained_at.strftime("%Y-%m-%d_%H%M%S")
     run_dir.mkdir(parents=True, exist_ok=True)
 
     model_path = run_dir / "model.json"
@@ -130,7 +134,7 @@ def train_and_save():
     print(f"Test accuracy: {test_accuracy:.3f}")
     print(f"Train / test:  {len(X_train)} / {len(X_test)}")
     print(f"Saved run to:  {run_dir}")
-    return model
+    return run_dir.name
 
 
 if __name__ == "__main__":

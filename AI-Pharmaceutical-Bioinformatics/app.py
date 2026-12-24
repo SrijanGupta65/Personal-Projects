@@ -18,9 +18,10 @@ import json
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
+from src import model_registry, retrain_pipeline
 from src.data_preparation import TEXT_COL, VITAL_COLS
 from src.patient_store import get_patients_by_ids
 from src.pending_store import (
@@ -34,6 +35,10 @@ from src.similar_patients import find_similar_patients
 # The HTML pages live in ui/ and double as Jinja2 templates.
 UI_DIR = Path(__file__).resolve().parent / "ui"
 templates = Jinja2Templates(directory=str(UI_DIR))
+
+# Every page shows a small "Model vN" badge (ui/_model_badge.html) so viewers
+# can see which trained model is currently making predictions.
+templates.env.globals["model_badge"] = model_registry.badge_text
 
 app = FastAPI(title="AI Pharmaceutical Bioinformatics")
 
@@ -214,3 +219,41 @@ async def save_treatment(request: Request, patient_id: str):
             "saved": True,
         },
     )
+
+
+# ---------------------------------------------------------------------------
+# Retraining demo: add 40 new patients -> automatic retrain -> model selection
+# ---------------------------------------------------------------------------
+
+@app.get("/retrain", response_class=HTMLResponse)
+def retrain_page(request: Request):
+    """Retraining demo page. The cards are filled in live from /retrain/status."""
+    return templates.TemplateResponse(
+        request,
+        "retrain.html",
+        {
+            "threshold": retrain_pipeline.RETRAIN_THRESHOLD,
+            "test_patient": retrain_pipeline.DEMO_TEST_PATIENT,
+        },
+    )
+
+
+@app.get("/retrain/status")
+def retrain_status():
+    """Live demo progress + current model info (polled by the page every second)."""
+    active = model_registry.model_card(model_registry.get_active_run())
+    return {**retrain_pipeline.get_status(), "active": active}
+
+
+@app.post("/retrain/start")
+def retrain_start(scenario: str = "improve"):
+    """Send a demo batch ("improve" or "drop"), which triggers retraining in the background."""
+    error = retrain_pipeline.start_demo(scenario)
+    return JSONResponse({"ok": not error, "error": error}, status_code=409 if error else 200)
+
+
+@app.post("/retrain/reset")
+def retrain_reset():
+    """Undo the demo so it can be replayed."""
+    error = retrain_pipeline.reset_demo()
+    return JSONResponse({"ok": not error, "error": error}, status_code=409 if error else 200)

@@ -190,9 +190,13 @@ def load_training_data() -> pd.DataFrame:
 
     vital_db_cols = [c.lower() for c in VITAL_COLS]
     select_cols = vital_db_cols + ["symptom_embedding", LABEL_COL.lower()]
+    # A FIXED row order matters: the train/test split depends on it. Without
+    # ORDER BY, Postgres may return rows in a different order after deletes and
+    # inserts, which silently changes the split and the accuracy numbers.
     query = (
         f"SELECT {', '.join(select_cols)} FROM patients "
-        f"WHERE symptom_embedding IS NOT NULL;"
+        f"WHERE symptom_embedding IS NOT NULL "
+        f"ORDER BY created_at, patient_id;"
     )
 
     with db.get_connection() as conn:

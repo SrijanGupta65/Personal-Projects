@@ -55,6 +55,19 @@
       transform: translateY(-2px);
     }
 
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .wake-note {
+      margin-top: 28px;
+      font-size: 0.85rem;
+      color: #5b6b7d;
+    }
+
     .disclaimer {
       position: fixed;
       bottom: 0;
@@ -69,13 +82,21 @@
   </style>
 </head>
 <body>
+  {% include "_model_badge.html" %}
   <h1 class="title">AI Pharmaceutical Bioinformatics</h1>
   <p class="subtitle">
     A clinical decision-support prototype. Enter a new patient's vitals and
     symptoms to review medically similar past cases.
   </p>
 
-  <a href="/form" class="start-btn">Click here to start diagnosing</a>
+  <div class="buttons">
+    <a href="/form" class="start-btn">Diagnosing Demo</a>
+    <a href="/retrain" class="start-btn">Retraining Pipeline Demo</a>
+  </div>
+
+  <p class="wake-note">
+    ⏱ Hosted on a free server: if the site has been idle, it can take 1–2 minutes to wake up.
+  </p>
 
   <div class="disclaimer">
     Synthetic / educational use only. This is not a real medical tool and is not medical advice.

@@ -19,8 +19,10 @@ __pycache__/
 notebooks/
 .ipynb_checkpoints/
 
-# Datasets -- the app reads patients from Postgres, not from CSV
-data/
+# Datasets -- the app reads patients from Postgres, not from CSV.
+# Exception: the 20-patient batch used by the retraining demo (/retrain).
+data/*
+!data/demo/
 
 # Project docs and tests
 docs/

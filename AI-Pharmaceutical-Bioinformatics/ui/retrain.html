@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retraining Demo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #eef4fb 0%, #dbe8f7 100%);
+      color: #1f2d3d;
+      padding: 40px 24px 80px;
+    }
+
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .back { color: #2f6fed; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    .page-title { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.4px; margin: 10px 0 6px; }
+    .page-subtitle { color: #5b6b7d; font-size: 0.95rem; margin-bottom: 24px; line-height: 1.5; max-width: 680px; }
+
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(31, 45, 61, 0.10);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+    }
+    .card h2 {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;
+      color: #2f6fed; margin-bottom: 14px;
+    }
+    .section-label {
+      font-size: 0.82rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1px; color: #47576a; margin: 8px 0 14px;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .grid .card { margin-bottom: 0; }
+
+    /* Model card */
+    .model-version { font-size: 1.5rem; font-weight: 800; }
+    .model-date { color: #7b8ca0; font-size: 0.85rem; margin: 2px 0 14px; }
+    .stats { display: flex; gap: 26px; margin-bottom: 14px; }
+    .stat-value { font-size: 1.25rem; font-weight: 700; }
+    .stat-label { font-size: 0.75rem; color: #7b8ca0; text-transform: uppercase; letter-spacing: 0.5px; }
+    .labels-title { font-size: 0.75rem; color: #7b8ca0; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 0.75rem; background: #eef2f7; color: #47576a; padding: 4px 9px; border-radius: 999px; }
+    .chip.new { background: #e3f5ea; color: #1d7a4b; font-weight: 700; animation: pop 0.6s ease; }
+    .tag { font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+    .tag.live { background: #e3f5ea; color: #1d7a4b; }
+    .tag.old { background: #eef2f7; color: #7b8ca0; }
+
+    /* Trigger card */
+    .counter { font-size: 2.6rem; font-weight: 800; letter-spacing: -1px; }
+    .counter span { color: #94a3b4; font-size: 1.4rem; font-weight: 700; }
+    .counter-label { color: #5b6b7d; font-size: 0.9rem; margin-bottom: 12px; }
+    .bar { height: 10px; background: #eef2f7; border-radius: 6px; overflow: hidden; margin-bottom: 18px; }
+    .bar-fill { height: 100%; width: 0; background: #2f6fed; border-radius: 6px; transition: width 0.3s ease; }
+    .bar-fill.full { background: #22a06b; }
+
+    .btn {
+      font-size: 0.98rem; font-weight: 600; color: #fff; background: #2f6fed;
+      border: none; border-radius: 10px; padding: 13px 22px; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(47, 111, 237, 0.3);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: #245cd0; transform: translateY(-2px); }
+    .btn:disabled { background: #a9bde3; box-shadow: none; cursor: not-allowed; }
+    .btn-link { background: none; border: none; color: #7b8ca0; font-size: 0.85rem; cursor: pointer; margin-left: 12px; text-decoration: underline; }
+    .note { font-size: 0.82rem; color: #8a6d3b; margin-top: 12px; }
+
+    /* Animated step tracker */
+    .steps { list-style: none; }
+    .step { display: flex; align-items: center; gap: 12px; padding: 9px 0; color: #94a3b4; font-weight: 500; transition: color 0.3s ease; }
+    .step .icon {
+      width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+      border: 2px solid #d6e2f0; display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; color: #fff;
+    }
+    .step.active { color: #1f2d3d; font-weight: 700; }
+    .step.active .icon { border-color: #2f6fed; border-top-color: transparent; animation: spin 0.8s linear infinite; }
+    .step.done { color: #1f2d3d; }
+    .step.done .icon { background: #22a06b; border-color: #22a06b; animation: pop 0.35s ease; }
+    .step.done .icon::after { content: "✓"; }
+    .step.failed .icon { background: #d64545; border-color: #d64545; }
+    .step.failed .icon::after { content: "!"; }
+    .step-detail { font-size: 0.8rem; color: #7b8ca0; font-weight: 500; margin-left: auto; }
+    .error { color: #d64545; font-size: 0.88rem; margin-top: 10px; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+    /* Results */
+    #results { animation: fadeUp 0.5s ease; }
+    #progress, #results { scroll-margin-top: 20px; }
+    .countdown { font-variant-numeric: tabular-nums; color: #2f6fed; font-weight: 700; }
+    .decision { border-left: 4px solid #22a06b; }
+    .decision.kept { border-left-color: #d6a23a; }
+    .decision-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 6px; }
+    .decision-reason { color: #5b6b7d; font-size: 0.9rem; }
+
+    .compare { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; margin-bottom: 24px; }
+    .compare .card { margin-bottom: 0; height: 100%; }
+    .arrow { font-size: 1.8rem; color: #94a3b4; }
+    .delta { font-size: 0.8rem; font-weight: 700; margin-left: 4px; }
+    .delta.up { color: #1d7a4b; }
+    .delta.down { color: #b2453b; }
+
+    .patient-symptoms { font-weight: 600; margin-bottom: 4px; }
+    .patient-vitals { font-size: 0.85rem; color: #5b6b7d; margin-bottom: 16px; }
+    .pred-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .pred { border-radius: 10px; padding: 14px 16px; background: #f6f8fb; }
+    .pred.after { background: #eef9f2; }
+    .pred-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: #7b8ca0; margin-bottom: 6px; }
+    .pred-name { font-size: 1.2rem; font-weight: 800; }
+    .pred-conf { font-size: 0.85rem; color: #5b6b7d; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn.warn { background: #d6802a; box-shadow: 0 6px 18px rgba(214, 128, 42, 0.28); }
+    .btn.warn:hover:not(:disabled) { background: #bb6c1d; }
+    .btn.warn:disabled { background: #e9c39c; }
+    .btn-caption { font-size: 0.78rem; color: #7b8ca0; margin-top: 10px; line-height: 1.5; }
+
+    .top-note {
+      display: flex; gap: 8px; align-items: center;
+      background: #eef4ff; color: #2c4a7a; border: 1px solid #d3e1fb;
+      font-size: 0.85rem; padding: 9px 14px; border-radius: 10px; margin-bottom: 22px;
+      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+    .top-note.flash { background: #e3f5ea; color: #1d7a4b; border-color: #bfe5cf; }
+
+    .tag.rejected { background: #fdecea; color: #b2453b; }
+
+    /* Simulated IT alert */
+    .alert-card { border-left: 4px solid #d64545; }
+    .alert-card h2 { color: #d64545; }
+    .alert-meta { font-size: 0.85rem; color: #5b6b7d; margin-bottom: 4px; }
+    .alert-meta b { color: #1f2d3d; }
+    .alert-list { margin: 12px 0 14px 18px; font-size: 0.88rem; line-height: 1.6; }
+    .attachment {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #f6f8fb; border: 1px solid #e3e9f1; border-radius: 8px;
+      padding: 8px 12px; font-size: 0.85rem; font-weight: 600;
+    }
+    .attachment small { color: #7b8ca0; font-weight: 500; }
+    .simulated { font-size: 0.75rem; color: #94a3b4; margin-top: 10px; }
+
+    .hidden { display: none; }
+
+    .disclaimer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fff6e5; color: #8a6d3b; font-size: 0.8rem; text-align: center;
+      padding: 10px 16px; border-top: 1px solid #f0dcae;
+    }
+
+    @media (max-width: 720px) {
+      .grid, .compare, .pred-row { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  {% include "_model_badge.html" %}
+  <div class="wrap">
+    <a href="/" class="back">&larr; Home</a>
+    <h1 class="page-title">Retraining Demo</h1>
+    <p class="page-subtitle">
+      The model retrains automatically every <b>{{ threshold }} new patients</b>. A new model
+      only replaces the current one if it has a higher testing accuracy.
+    </p>
+
+    <div class="top-note" id="top-note">
+      <span>ⓘ</span>
+      <span id="top-note-text">Demo purpose: after each run, the model automatically changes back to the original so the demo can be replayed.</span>
+    </div>
+    <div class="top-note">
+      <span>⏱</span>
+      <span>Hosted on a free server: if the site has been idle, it can take 1–2 minutes to wake up.</span>
+    </div>
+
+    <!-- Current model + trigger -->
+    <div class="grid">
+      <div class="card">
+        <h2>Model in use</h2>
+        <div id="active-card"></div>
+      </div>
+
+      <div class="card">
+        <h2>Retrain trigger</h2>
+        <div class="counter"><b id="counter">0</b> <span>/ {{ threshold }}</span></div>
+        <div class="counter-label">new patients since the last retrain</div>
+        <div class="bar"><div class="bar-fill" id="bar"></div></div>
+        <div class="btn-row">
+          <button class="btn" id="start-btn" onclick="startDemo('improve')">Scenario 1: Accuracy Improves</button>
+          <button class="btn warn" id="drop-btn" onclick="startDemo('drop')">Scenario 2: Accuracy Drops</button>
+          <button class="btn-link hidden" id="reset-btn" onclick="resetDemo()">Reset demo</button>
+        </div>
+        <p class="btn-caption">
+          <b>Scenario 1</b>: {{ threshold }} patients with an illness the model has never seen (Migraine).<br />
+          <b>Scenario 2</b>: {{ threshold }} patients where a few records have labelling errors.
+        </p>
+        <p class="note hidden" id="note"></p>
+      </div>
+    </div>
+
+    <!-- Animated progress -->
+    <div class="card hidden" id="progress">
+      <h2>Pipeline</h2>
+      <ul class="steps" id="steps"></ul>
+      <p class="error hidden" id="error"></p>
+    </div>
+
+    <!-- Before / after -->
+    <div class="hidden" id="results">
+      <div class="card decision" id="decision">
+        <div class="decision-title" id="decision-title"></div>
+        <div class="decision-reason" id="decision-reason"></div>
+      </div>
+
+      <div class="section-label">Before vs after</div>
+      <div class="compare">
+        <div class="card"><div id="before-card"></div></div>
+        <div class="arrow">&rarr;</div>
+        <div class="card"><div id="after-card"></div></div>
+      </div>
+
+      <div class="card alert-card hidden" id="alert-card">
+        <h2>⚠ Alert sent to IT team</h2>
+        <div class="alert-meta">To: <b id="alert-to"></b></div>
+        <div class="alert-meta">Subject: <b id="alert-subject"></b></div>
+        <ul class="alert-list" id="alert-list"></ul>
+        <div class="attachment">📎 <span id="alert-attachment"></span> <small id="alert-rows"></small></div>
+        <p class="simulated">Simulated for the demo: no message was actually sent and no file was attached.</p>
+      </div>
+
+      <div class="card" id="patient-card">
+        <h2>Same patient, two models</h2>
+        <div class="patient-symptoms">{{ test_patient.Patient_Name }}: “{{ test_patient.Symptoms }}”</div>
+        <div class="patient-vitals">
+          Temp {{ test_patient.Temperature_C }} °C · HR {{ test_patient.Heart_Rate_bpm }} ·
+          BP {{ test_patient.Systolic_BP_mmHg }}/{{ test_patient.Diastolic_BP_mmHg }} ·
+          SpO₂ {{ test_patient.SpO2_percent }}% · Pain {{ test_patient.Pain_0_10 }}/10
+        </div>
+        <div class="pred-row">
+          <div class="pred">
+            <div class="pred-label" id="before-pred-label">Old model</div>
+            <div class="pred-name" id="before-pred-name"></div>
+            <div class="pred-conf" id="before-pred-conf"></div>
+          </div>
+          <div class="pred after">
+            <div class="pred-label" id="after-pred-label">New model</div>
+            <div class="pred-name" id="after-pred-name"></div>
+            <div class="pred-conf" id="after-pred-conf"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    Synthetic / educational use only. This is not a real medical tool and is not medical advice.
+  </div>
+
+  <script>
+    const THRESHOLD = {{ threshold }};
+    const ORIGINAL_NOTE = document.getElementById("top-note-text").textContent;
+    let polling = null;
+    let resultsShown = false;
+    let startedHere = false;  // only show a finished run's results to the visitor who started it
+
+    // ---- Rendering helpers ----
+
+    function modelCardHtml(card, tag, newLabels = [], compareTo = null) {
+      const delta = (now, before) => {
+        if (before === null) return "";
+        const d = (now - before).toFixed(1);
+        if (d == 0) return "";
+        return `<span class="delta ${d > 0 ? "up" : "down"}">${d > 0 ? "+" : ""}${d}</span>`;
+      };
+      const chips = card.labels.map(label =>
+        `<span class="chip ${newLabels.includes(label) ? "new" : ""}">${newLabels.includes(label) ? "★ " : ""}${label}</span>`
+      ).join("");
+      return `
+        <div class="model-version">Model v${card.version} ${tag}</div>
+        <div class="model-date">Trained ${card.trained_at}</div>
+        <div class="stats">
+          <div><div class="stat-value">${card.test_accuracy}%${delta(card.test_accuracy, compareTo && compareTo.test_accuracy)}</div><div class="stat-label">Test accuracy</div></div>
+          <div><div class="stat-value">${card.cv_accuracy}%${delta(card.cv_accuracy, compareTo && compareTo.cv_accuracy)}</div><div class="stat-label">CV accuracy</div></div>
+        </div>
+        <div class="labels-title">Illnesses it recognizes (${card.labels.length})</div>
+        <div class="chips">${chips}</div>`;
+    }
+
+    const LIVE = '<span class="tag live">LIVE</span>';
+    const OLD = '<span class="tag old">not in use</span>';
+    const REJECTED = '<span class="tag rejected">REJECTED</span>';
+
+    function renderSteps(status) {
+      const busy = status.state === "running" || status.state === "resetting";
+      const last = status.steps.length - 1;
+      document.getElementById("steps").innerHTML = status.steps.map((name, i) => {
+        let cls = "";
+        if (i < status.step) cls = "done";
+        else if (i === status.step && busy) cls = "active";
+        else if (i === status.step && status.state === "error") cls = "failed";
+
+        let detail = "";
+        if (i === 0 && cls === "active") {
+          detail = `<span class="step-detail">can take a moment on the free server</span>`;
+        }
+        if (i === 1) {
+          const added = status.step > 1 ? THRESHOLD : Math.min(status.counter, THRESHOLD);
+          detail = `<span class="step-detail">${added} / ${THRESHOLD}</span>`;
+        }
+        if (i === last && status.state === "resetting") {
+          detail = `<span class="step-detail countdown">${status.reset_in}s</span>`;
+        }
+        if (i === last && status.state === "finished") {
+          detail = `<span class="step-detail">original model restored</span>`;
+        }
+        return `<li class="step ${cls}"><span class="icon"></span>${name}${detail}</li>`;
+      }).join("");
+    }
+
+    function renderCounter(count) {
+      document.getElementById("counter").textContent = Math.min(count, THRESHOLD);
+      const bar = document.getElementById("bar");
+      bar.style.width = Math.min(100, (count / THRESHOLD) * 100) + "%";
+      bar.classList.toggle("full", count >= THRESHOLD);
+    }
+
+    function renderResults(result) {
+      const decision = document.getElementById("decision");
+      decision.classList.toggle("kept", !result.promoted);
+      document.getElementById("decision-title").textContent = result.promoted
+        ? `✓ Model v${result.after.version} has a higher test accuracy and is now live`
+        : `✗ Model v${result.after.version} was rejected; v${result.before.version} stays live`;
+      document.getElementById("decision-reason").textContent = result.reason;
+
+      // Tags come from the decision (not live state), so they stay correct after the reset.
+      document.getElementById("before-card").innerHTML =
+        modelCardHtml(result.before, result.promoted ? OLD : LIVE);
+      document.getElementById("after-card").innerHTML =
+        modelCardHtml(result.after, result.promoted ? LIVE : REJECTED, result.new_labels, result.before);
+
+      // "Same patient" comparison only tells a story in the Migraine scenario.
+      const showPatient = result.scenario === "improve";
+      document.getElementById("patient-card").classList.toggle("hidden", !showPatient);
+      if (showPatient) {
+        document.getElementById("before-pred-label").textContent = `Model v${result.before.version} (before)`;
+        document.getElementById("before-pred-name").textContent = result.before_pred.illness;
+        document.getElementById("before-pred-conf").textContent = `${result.before_pred.confidence}% confidence`;
+        document.getElementById("after-pred-label").textContent = `Model v${result.after.version} (after)`;
+        document.getElementById("after-pred-name").textContent = result.after_pred.illness;
+        document.getElementById("after-pred-conf").textContent = `${result.after_pred.confidence}% confidence`;
+      }
+
+      // Simulated IT alert when the new model is rejected.
+      const alertCard = document.getElementById("alert-card");
+      alertCard.classList.toggle("hidden", !result.alert);
+      if (result.alert) {
+        document.getElementById("alert-to").textContent = result.alert.to;
+        document.getElementById("alert-subject").textContent = result.alert.subject;
+        document.getElementById("alert-list").innerHTML =
+          result.alert.summary.map(line => `<li>${line}</li>`).join("");
+        document.getElementById("alert-attachment").textContent = result.alert.attachment;
+        document.getElementById("alert-rows").textContent = `${result.alert.attachment_rows} records`;
+      }
+
+      document.getElementById("results").classList.remove("hidden");
+    }
+
+    function showNote(text) {
+      const note = document.getElementById("note");
+      note.textContent = text;
+      note.classList.toggle("hidden", !text);
+    }
+
+    function scrollToId(id) {
+      document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // ---- Main update from the server ----
+
+    function render(status) {
+      const busy = status.state === "running" || status.state === "resetting";
+      if (busy) startedHere = true;  // anyone watching a run keeps its results afterwards
+      const finished = status.state === "finished" && startedHere;
+      const showRun = busy || finished || status.state === "error";
+      if (!showRun) document.getElementById("results").classList.add("hidden");
+
+      renderCounter(busy ? (status.step > 1 ? THRESHOLD : status.counter) : status.counter);
+      document.getElementById("active-card").innerHTML = modelCardHtml(status.active, LIVE);
+      document.getElementById("model-badge-text").textContent =
+        `Model v${status.active.version} · trained ${status.active.trained_at.split(" · ")[0]}`;
+
+      document.getElementById("start-btn").disabled = busy || status.demo_applied;
+      document.getElementById("drop-btn").disabled = busy || status.demo_applied;
+
+      // The manual reset link is only needed if the server restarted mid-demo.
+      const stuck = status.demo_applied && !busy;
+      document.getElementById("reset-btn").classList.toggle("hidden", !stuck);
+      showNote(stuck ? "Demo patients are still in the database. Click “Reset demo” to replay it." : "");
+
+      document.getElementById("progress").classList.toggle("hidden", !showRun);
+      if (showRun) renderSteps(status);
+
+      const err = document.getElementById("error");
+      err.textContent = status.error || "";
+      err.classList.toggle("hidden", !status.error);
+
+      // Pipeline finished: show before/after and scroll down to it (once).
+      if (status.result && (busy || finished)) {
+        renderResults(status.result);
+        if (!resultsShown) {
+          resultsShown = true;
+          setTimeout(() => scrollToId("results"), 300);
+        }
+      }
+
+      // Model reset in the background: keep everything on screen, update the top note.
+      const topNote = document.getElementById("top-note");
+      if (finished) {
+        document.getElementById("top-note-text").textContent =
+          `The model has been changed back to the original (v${status.active.version}) for demo purposes. The results below are kept for reference.`;
+        topNote.classList.add("flash");
+      } else {
+        document.getElementById("top-note-text").textContent = ORIGINAL_NOTE;
+        topNote.classList.remove("flash");
+      }
+    }
+
+    async function refresh() {
+      const status = await (await fetch("/retrain/status")).json();
+      render(status);
+      const busy = status.state === "running" || status.state === "resetting";
+      if (busy && !polling) polling = setInterval(refresh, 700);
+      if (!busy && polling) { clearInterval(polling); polling = null; }
+    }
+
+    async function startDemo(scenario) {
+      document.getElementById("results").classList.add("hidden");
+      resultsShown = false;
+      const response = await fetch(`/retrain/start?scenario=${scenario}`, { method: "POST" });
+      const data = await response.json();
+      if (!data.ok) { showNote(data.error); return; }
+      startedHere = true;
+      await refresh();
+      scrollToId("progress");
+    }
+
+    async function resetDemo() {
+      const response = await fetch("/retrain/reset", { method: "POST" });
+      const data = await response.json();
+      if (!data.ok) { showNote(data.error); return; }
+      document.getElementById("results").classList.add("hidden");
+      refresh();
+    }
+
+    // On page load: show the current state (polling resumes if a demo is mid-run).
+    refresh();
+  </script>
+</body>
+</html>

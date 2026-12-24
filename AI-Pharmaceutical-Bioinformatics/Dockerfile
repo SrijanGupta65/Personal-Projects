@@ -24,6 +24,12 @@ RUN pip install --no-cache-dir torch==2.12.0 --index-url https://download.pytorc
 COPY requirements-runtime.txt .
 RUN pip install --no-cache-dir -r requirements-runtime.txt
 
+# Run the app as a normal (non-root) user with ID 1000. Hugging Face Spaces
+# requires this, and it is safer everywhere else too. The ML libraries crash if
+# the running user has no account entry, so we create a real one.
+RUN useradd -m -u 1000 user && chown user /app
+USER user
+
 # Download the sentence-transformer model into the image at BUILD time.
 # Without this, the first request on a fresh server would stall while the model
 # downloaded from the internet.
@@ -31,11 +37,16 @@ ENV HF_HOME=/app/.cache/huggingface
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
 
 # Application code, page templates, and the trained model runs.
-# predict.py loads the newest run from outputs/illness_classifier/.
-COPY app.py .
-COPY src/ ./src/
-COPY ui/ ./ui/
-COPY outputs/ ./outputs/
+# predict.py loads the ACTIVE run from outputs/illness_classifier/.
+# model_params/ (tuned hyperparameters) and data/demo/ (the demo patient
+# batches) are needed by the retraining demo on the /retrain page.
+# --chown lets the app write new model runs into outputs/.
+COPY --chown=user app.py .
+COPY --chown=user src/ ./src/
+COPY --chown=user ui/ ./ui/
+COPY --chown=user outputs/ ./outputs/
+COPY --chown=user model_params/ ./model_params/
+COPY --chown=user data/demo/ ./data/demo/
 
 # App Runner sends traffic to this port.
 EXPOSE 8000
