@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/stocks;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+  sql:
+    init:
+      mode: always
+  h2:
+    console:
+      enabled: true
+analysis:
+  table:
+    name: stockanalysis
+google:
+  sheets:
+    sheets:
+      - spreadsheet-id: 14bFsj_NfxnMfEPjQgeqYqlulK_nji7FsvA1ZBp6eQOs
+        range: Configs!$A$1:$G$13
+        refresh-ms: 300000
+      - spreadsheet-id: 14bFsj_NfxnMfEPjQgeqYqlulK_nji7FsvA1ZBp6eQOs
+        range: StockAnalysis!$B$16:$W$34
+        refresh-ms: 300000
