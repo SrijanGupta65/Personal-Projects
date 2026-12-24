@@ -4,6 +4,8 @@
 
 **Team:** Built with **5 industry professionals**, who supplied the strategy rules, the spreadsheet model and the review feedback behind the scoring logic.
 
+> **Note:** This public version shows only a few of the platform’s algorithms. The rest are kept private for security and privacy reasons.
+
 ---
 
 ## By the numbers
