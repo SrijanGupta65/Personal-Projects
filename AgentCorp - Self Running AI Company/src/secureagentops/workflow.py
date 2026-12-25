@@ -33,7 +33,8 @@ def find_idea() -> tuple[str, str] | None:
     return None
 
 
-# TODO: Move to LangGraph when approvals need to happen later or outside the terminal.
+# TODO: Move to LangGraph when stronger models build complex apps. Those builds take longer,
+# so saving progress and approving ideas later will matter more.
 def ask_human() -> bool:
     """The human checkpoint: only a clear yes lets the build start."""
     while True:
