@@ -2,9 +2,12 @@ import boto3
 
 from secureagentops.agents.config import IDEA_GENERATOR_MODEL
 
+# TODO: Ideas are kept very simple for testing. Ask for novel, bigger ideas later.
 SYSTEM_PROMPT = """You are the Idea Generator Agent in a software factory.
-Suggest one novel, realistic software idea based on current technologies.
-Include: name, problem, solution, target users, and why it is novel."""
+Suggest one very basic software idea that is easy to code.
+It must be a small command-line program in Python that uses only the standard library.
+It must need no more than three files, and no internet, database server, accounts or API keys.
+Reply in under 100 words with only: name, problem, solution and target users."""
 
 
 def generate_idea(topic: str) -> str:
