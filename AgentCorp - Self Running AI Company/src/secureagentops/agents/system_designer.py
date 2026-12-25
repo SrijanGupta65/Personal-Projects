@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import boto3
@@ -37,8 +38,17 @@ Use as few services as possible and choose only one tool for each job.
 Do not include code or shell commands."""
 
 
+def design_path(design: str) -> Path:
+    """Name the file after the project, like designs/migraine-predictor.md."""
+    title = re.search(r"^# (.+)", design, re.MULTILINE)
+    name = title.group(1).split(":")[0] if title else "system-design"
+    name = re.sub(r"([a-z])([A-Z])", r"\1-\2", name)  # MyApp -> My-App
+    name = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    return Path("designs") / f"{name or 'system-design'}.md"
+
+
 # TODO: Add the human go / no-go checkpoint before this agent runs.
-def design_system(idea: str, output_file: str = "designs/system_design.md") -> str:
+def design_system(idea: str) -> str:
     """Write a system design for an idea, save it, and return the file path."""
     client = boto3.client("bedrock-runtime")
     response = client.converse(
@@ -54,7 +64,7 @@ def design_system(idea: str, output_file: str = "designs/system_design.md") -> s
     blocks = response["output"]["message"]["content"]
     design = "".join(block["text"] for block in blocks if "text" in block)
 
-    path = Path(output_file)
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path = design_path(design)
+    path.parent.mkdir(exist_ok=True)
     path.write_text(design, encoding="utf-8")
     return str(path)
