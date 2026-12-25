@@ -83,6 +83,9 @@ def build_app(design: str) -> str:
     file_list = "\n".join(f"{path} | {purpose}" for path, purpose in files.items())
     written = ""  # Files so far, so that each new file fits with the others
 
+    # TODO: When we switch to a model with a higher output limit, decide between one call
+    # per file (as now) and one call for the whole app. One call is faster and cheaper,
+    # but might not be enough for bigger apps.
     for path, purpose in files.items():
         print(f"Writing {path}")
         code = remove_code_fence(ask_model(
