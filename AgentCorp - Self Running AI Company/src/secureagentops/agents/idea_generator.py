@@ -14,13 +14,13 @@ It must need no more than three files, and no internet, database server, account
 Reply in under 100 words with only: name, problem, solution and target users."""
 
 
-def generate_idea(topic: str) -> str:
-    """Generate one software idea for the given topic."""
+def generate_idea() -> str:
+    """Come up with one new software idea."""
     client = boto3.client("bedrock-runtime")
     response = client.converse(
         modelId=IDEA_GENERATOR_MODEL,
         system=[{"text": TESTING_PROMPT if TESTING_MODE else SYSTEM_PROMPT}],
-        messages=[{"role": "user", "content": [{"text": f"Topic: {topic}"}]}],
+        messages=[{"role": "user", "content": [{"text": "Suggest a new idea."}]}],
     )
 
     # The model may also return reasoning blocks, so keep only the text.

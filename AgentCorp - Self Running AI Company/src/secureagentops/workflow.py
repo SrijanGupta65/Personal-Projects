@@ -16,11 +16,11 @@ def is_approved(research: str) -> bool:
     return research.strip(" *#\n").upper().startswith("VERDICT: APPROVE")
 
 
-def find_idea(topic: str) -> tuple[str, str] | None:
+def find_idea() -> tuple[str, str] | None:
     """Generate ideas until the Researcher approves one. Returns (idea, research)."""
     for attempt in range(1, MAX_IDEAS + 1):
         print(f"\n[1/5] Generating idea {attempt} of {MAX_IDEAS}...")
-        idea = generate_idea(topic)
+        idea = generate_idea()
         print(f"\n{idea}")
 
         print("\n[2/5] Researching the idea...")
@@ -45,9 +45,9 @@ def ask_human() -> bool:
         print("Please type yes or no.")
 
 
-def run_workflow(topic: str) -> None:
-    """Take one topic from idea to tested app."""
-    result = find_idea(topic)
+def run_workflow() -> None:
+    """Generate an idea and take it all the way to a tested app."""
+    result = find_idea()
     if result is None:
         print("\nNo idea was approved. Stopping.")
         return
@@ -72,4 +72,4 @@ def run_workflow(topic: str) -> None:
 
 
 if __name__ == "__main__":
-    run_workflow(input("Topic for the idea: "))
+    run_workflow()
