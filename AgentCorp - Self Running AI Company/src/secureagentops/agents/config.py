@@ -8,3 +8,5 @@ RESEARCHER_MODEL = "openai.gpt-oss-20b-1:0"
 SYSTEM_DESIGNER_MODEL = "openai.gpt-oss-20b-1:0"
 
 DEVELOPER_MODEL = "openai.gpt-oss-20b-1:0"
+
+TESTER_MODEL = "openai.gpt-oss-20b-1:0"
