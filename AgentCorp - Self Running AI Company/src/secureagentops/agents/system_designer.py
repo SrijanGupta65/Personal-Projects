@@ -47,7 +47,6 @@ def design_path(design: str) -> Path:
     return Path("designs") / f"{name or 'system-design'}.md"
 
 
-# TODO: Add the human go / no-go checkpoint before this agent runs.
 def design_system(idea: str) -> str:
     """Write a system design for an idea, save it, and return the file path."""
     client = boto3.client("bedrock-runtime")
