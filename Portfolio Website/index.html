@@ -192,6 +192,7 @@ body.cine header,body.cine aside.filters,body.cine .hud{opacity:0;visibility:hid
 #rd .md hr{border:0;border-top:1px solid #30363d;margin:22px 0}
 #rd .md img{max-width:100%;border-radius:6px}
 #rd .none{padding:30px 0}
+#rd .md video{display:block;width:100%;height:auto;aspect-ratio:1600/846;background:#000;border:1px solid #30363d;border-radius:8px;margin:0 0 14px}
 #lap a{text-decoration:none;color:inherit}
 #rd .gh.cert{color:var(--fg);padding-right:14px}
 #rd .certv{max-width:980px;margin:0 auto;padding:24px 14px 80px;text-align:center}
@@ -224,7 +225,7 @@ const WORK=[
   d:'A multi-agent software factory built around least privilege: each agent can do what its role needs and nothing more. The design has one human go / no-go checkpoint.',
   b:['Deterministic, deny-by-default policy gateway for every tool call','Capability tokens that only narrow as work is delegated','Threat model mapped to the OWASP Top 10 for Agentic Applications'],
   k:['LangGraph','MCP','Biscuit tokens','Python'],l:[['Read the design',dir('AgentCorp - Self Running AI Company')]]},
- {t:'AI Clinical Decision-Support System',r:'Clinical Case Matcher',s:'Prototype · synthetic data',tags:['ML & Data'],art:'cloud',hue:188,
+ {t:'AI Clinical Decision-Support System',r:'Clinical Case Matcher',s:'Prototype · synthetic data',tags:['ML & Data'],art:'cloud',hue:188,v:'media/ai-pharma-demo',
   d:'Predicts a likely illness from vitals and symptoms, then finds the most similar past cases to support a clinician’s decision. Educational only, not a medical device.',
   b:['XGBoost classifier: 96% held-out accuracy on synthetic data, 12 illnesses','Hybrid similarity search over symptom embeddings and vital signs'],
   k:['XGBoost','PostgreSQL','pgvector','FastAPI','Docker'],l:[['Code',dir('AI-Pharmaceutical-Bioinformatics')]]},
@@ -490,12 +491,18 @@ function showReadme(i){
   if(d.html)md.innerHTML=d.html;
   else{md.innerHTML='<div class="none"><h1></h1><p>This project has no README to show here. Everything about it is on GitHub.</p><p><a class="go" target="_blank" rel="noopener"></a></p></div>';
     md.querySelector('h1').textContent=w.t;const a=md.querySelector('.go');a.href=url;a.textContent='Open on GitHub ↗'}
+  if(w.v){   // demo video, placed above the first section; loads only when played
+    const h=document.createElement('h2'),v=document.createElement('video'),at=md.querySelector('hr,h2');
+    h.textContent='Demo';v.controls=true;v.playsInline=true;v.preload='none';v.poster=w.v+'.jpg';v.src=w.v+'.mp4';v.setAttribute('aria-label',w.t+' demo video');
+    if(at)at.before(h,v);else md.append(h,v);
+  }
   md.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
   md.querySelectorAll('img').forEach(im=>{im.loading='lazy';im.onerror=()=>im.remove()});
 }
 function rdAt(o){
   rd.style.opacity=o;rd.style.visibility=o>0?'visible':'hidden';rd.style.pointerEvents=o>.9?'auto':'none';
   if(o===0)rd.scrollTop=0;
+  if(o<.9)rd.querySelectorAll('video').forEach(v=>v.pause());
   if(cine&&cine.kind)$('#back').style.display='block';
 }
 function openLaptop(i,kind){
