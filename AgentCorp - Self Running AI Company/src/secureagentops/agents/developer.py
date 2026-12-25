@@ -6,15 +6,14 @@ from botocore.config import Config
 from secureagentops.agents.config import DEVELOPER_MODEL
 from secureagentops.agents.system_designer import design_path
 
-MAX_FILES = 15
-
 SYSTEM_PROMPT = """You are the Developer Agent in a software factory.
-Build a small, working first version of the application described in the system design.
-Follow the design, but keep the code simple and readable.
+Build the application exactly as the system design describes.
+Do not add features, files or tools that are not in the design.
+Keep the code simple and readable.
 Write complete code with no placeholders. Never include real passwords or API keys."""
 
-PLAN_PROMPT = f"""List the files needed to build this application, at most {MAX_FILES}.
-Include a README.md that explains how to run it, and any dependency file it needs.
+PLAN_PROMPT = """List every file needed to build this application.
+Use the files and paths in the design's folder structure.
 List files that others depend on first.
 Reply with one file per line and nothing else, in this format:
 path/to/file | what the file does"""
@@ -49,9 +48,7 @@ def plan_files(design: str) -> dict[str, str]:
             files[path] = purpose.strip()
     if not files:
         raise RuntimeError("The model did not list any files.")
-    if len(files) > MAX_FILES:
-        print(f"The model listed {len(files)} files. Building only the first {MAX_FILES}.")
-    return dict(list(files.items())[:MAX_FILES])
+    return files
 
 
 def remove_code_fence(text: str) -> str:
