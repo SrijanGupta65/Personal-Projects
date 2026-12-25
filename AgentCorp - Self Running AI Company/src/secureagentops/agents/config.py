@@ -1,5 +1,5 @@
 # TODO: Set this to False when we are ready for real ideas.
-TESTING_MODE = True  # True: only simple ideas that are easy to code
+TESTING_MODE = True  # True: simple ideas only, and the Researcher accepts them
 
 # Change the model an agent uses here.
 # TODO: Once all agents and the workflow work, switch to stronger models (e.g. openai.gpt-oss-120b-1:0).
