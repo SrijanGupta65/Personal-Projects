@@ -19,3 +19,7 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
 ]
+
+# Only run our own tests, never the ones inside generated apps.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
