@@ -27,8 +27,14 @@ Diagram rules:
 - In the flowchart, group related components with subgraph, label the arrows,
   and use classDef colors to show the different types of components.
 - Use simple IDs and put flowchart labels in double quotes, like api["Backend API"].
+- Write colors like this: classDef service fill:#dbeafe,stroke:#2563eb,color:#111827
+- In the sequenceDiagram, spell each participant ID exactly the same way every time.
+- In the erDiagram, write each attribute as "type name" only.
+- Never put comments (// or %%) inside a diagram.
 
-Keep the design simple enough for a first version."""
+Keep the design small enough for one developer to build a first version.
+Use as few services as possible and choose only one tool for each job.
+Do not include code or shell commands."""
 
 
 # TODO: Add the human go / no-go checkpoint before this agent runs.
