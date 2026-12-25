@@ -7,7 +7,9 @@ authors = [
     { name = "SrijanGupta65", email = "sguptasr@uw.edu" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "boto3>=1.45.8",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.8,<0.14.0"]
@@ -17,3 +19,7 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
 ]
+
+# Only run our own tests, never the ones inside generated apps.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
