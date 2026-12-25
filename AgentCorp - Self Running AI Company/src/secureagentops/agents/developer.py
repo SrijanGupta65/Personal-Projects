@@ -59,9 +59,20 @@ def remove_code_fence(text: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def new_app_folder(design: str) -> Path:
+    """Pick a new folder in apps/, like apps/my-app, then apps/my-app-2."""
+    name = design_path(design).stem
+    folder = Path("apps") / name
+    number = 2
+    while folder.exists():
+        folder = Path("apps") / f"{name}-{number}"
+        number += 1
+    return folder
+
+
 def build_app(design: str) -> str:
     """Build the app from the text of a system design and return its folder path."""
-    app_folder = Path("apps") / design_path(design).stem
+    app_folder = new_app_folder(design)
     files = plan_files(design)
 
     # Security: the model chooses the paths, so never let one leave the app folder.
