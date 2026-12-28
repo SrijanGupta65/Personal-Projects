@@ -4,7 +4,6 @@ import boto3
 from botocore.config import Config
 
 from secureagentops.agents.config import DEVELOPER_MODEL
-from secureagentops.agents.system_designer import design_path
 
 SYSTEM_PROMPT = """You are the Developer Agent in a software factory.
 Build the application exactly as the system design describes.
@@ -59,25 +58,14 @@ def remove_code_fence(text: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def new_app_folder(design: str) -> Path:
-    """Pick a new folder in apps/, like apps/my-app, then apps/my-app-2."""
-    name = design_path(design).stem
-    folder = Path("apps") / name
-    number = 2
-    while folder.exists():
-        folder = Path("apps") / f"{name}-{number}"
-        number += 1
-    return folder
-
-
-def build_app(design: str) -> str:
-    """Build the app from the text of a system design and return its folder path."""
-    app_folder = new_app_folder(design)
+def build_app(design: str, app_folder: Path) -> str:
+    """Build the app from a system design into app_folder/src and return that path."""
+    source_folder = app_folder / "src"
     files = plan_files(design)
 
-    # Security: the model chooses the paths, so never let one leave the app folder.
+    # Security: the model chooses the paths, so never let one leave src/.
     for path in files:
-        if not (app_folder / path).resolve().is_relative_to(app_folder.resolve()):
+        if not (source_folder / path).resolve().is_relative_to(source_folder.resolve()):
             raise ValueError(f"Unsafe file path from the model: {path}")
 
     file_list = "\n".join(f"{path} | {purpose}" for path, purpose in files.items())
@@ -94,9 +82,9 @@ def build_app(design: str) -> str:
             f"Files already written:\n{written or 'None yet'}\n\n"
             f"Now write {path} ({purpose}). Reply with only the contents of that file."
         ))
-        file = app_folder / path
+        file = source_folder / path
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(code, encoding="utf-8")
         written += f"\n--- {path} ---\n{code}"
 
-    return str(app_folder)
+    return str(source_folder)
