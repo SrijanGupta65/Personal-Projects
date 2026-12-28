@@ -1,5 +1,18 @@
 # Agent system prompts and app folders
 
+## Prompt for Claude Code
+
+```text
+Read this whole document before you change anything, then follow the numbered steps
+under "For Claude Code" exactly and in order.
+
+- Copy the system prompts word for word. Do not reword, shorten or improve them.
+- Do only what the steps say. Do not add features, files or tools of your own.
+- If something is missing, unclear or does not match the code, stop and ask me.
+- Stop after Part 1 and wait for my go-ahead before you start Part 2.
+- Do not commit or push.
+```
+
 This document has two parts. Part 1 gives three agents new system prompts: Idea Generator, Researcher and Systems Design. Part 2 changes where the factory saves the apps it builds. It describes what to build and contains no application code.
 
 **Status:** draft. The prompts are not yet tested on `gpt-oss-20b`.
