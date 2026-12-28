@@ -1,20 +1,29 @@
-# Agent system prompts
+# Agent system prompts and app folders
 
-Design for three agents: Idea Generator, Researcher and Systems Design. This document describes what to build. It contains no application code.
+This document has two parts. Part 1 gives three agents new system prompts: Idea Generator, Researcher and Systems Design. Part 2 changes where the factory saves the apps it builds. It describes what to build and contains no application code.
 
-**Status:** draft, not yet tested on `gpt-oss-20b`.
+**Status:** draft. The prompts are not yet tested on `gpt-oss-20b`.
 
 > **For Claude Code.**
 >
-> Use this document to write the system prompts for three agents. Keep it simple and change only what the steps below need.
+> Follow these steps in order. Keep it simple and change only what each step needs.
 >
-> 1. Copy each system prompt below into `SYSTEM_PROMPT` in `idea_generator.py`, `researcher.py` and `system_designer.py`. Keep the wording as it is. Leave the practice prompts alone.
-> 2. Ask me for the placeholder values before you start. For now, set `{SEARCH_TOOL}` to `not ready yet` and `{MAX_SEARCHES}` to `0`.
+> **Part 1: system prompts**
+>
+> 1. Ask me for the placeholder values before you start. For now, set `{SEARCH_TOOL}` to `not ready yet` and `{MAX_SEARCHES}` to `0`.
+> 2. Copy each system prompt below into `SYSTEM_PROMPT` in `idea_generator.py`, `researcher.py` and `system_designer.py`. Keep the wording as it is. Leave the practice prompts alone.
 > 3. Keep the "Temporary rule" in the Researcher prompt. The search tool does not exist yet, so the Researcher accepts every idea for now.
 > 4. Add this comment above the Researcher's `SYSTEM_PROMPT`:
 >    `# TODO: Create the MCP server with a search tool, then remove the "Temporary rule" from this prompt.`
 > 5. Have the workflow ask me to type an issue at the start, and give it to the Idea Generator and the Researcher in the layouts described below. Send `FEEDBACK: none`, `ANGLE: any` and `LAST IDEA: none` for now.
 > 6. If the Idea Generator replies with `BLOCKED:`, show me the reason and stop. Do not send it to the Researcher.
+> 7. Run `uv run pytest`. Tell me what you changed, and wait for my go-ahead before Part 2.
+>
+> **Part 2: app folders**
+>
+> 8. Make the code changes listed in "What changes in the code" in Part 2, so that new apps are saved in the new layout.
+> 9. The existing apps are already in the new layout. Do not move or edit them.
+> 10. Run `uv run pytest` again, then go through both checklists with me.
 >
 > Do not build the MCP server or the feedback loop yet. Do not commit or push. I will do that.
 
@@ -23,6 +32,8 @@ Design for three agents: Idea Generator, Researcher and Systems Design. This doc
 - [ ] Create the MCP server with a search tool for the Researcher.
 - [ ] Remove the "Temporary rule" from the Researcher prompt and set the real `{SEARCH_TOOL}` and `{MAX_SEARCHES}`.
 - [ ] Build the feedback loop. It cannot run until the Researcher is able to say `REVISE`.
+
+# Part 1: System prompts
 
 ## How the agents connect
 
@@ -329,7 +340,7 @@ Stop early if the same checks fail twice in a row, because the loop is stuck. Tr
 
 **Order matters:** remove the temporary rule only after search works. Without search, the full rules would reject every idea.
 
-## How to check it works
+## How to check Part 1
 
 Now, with `TESTING_MODE` off:
 
@@ -344,6 +355,85 @@ Later, once search and the feedback loop exist:
 - [ ] With an impossible item, it answers "cannot fix" and invents nothing.
 - [ ] The Researcher's first line is always one of the three verdicts, and it follows the rules from the marks it gave.
 - [ ] Every link in the Researcher's evidence opens and supports the finding.
+
+# Part 2: App folders
+
+Every app gets one folder that holds both its documents and its code.
+
+## Before this change
+
+- Designs are saved in `designs/`, and code is saved in `apps/`, so one app is split across two places.
+- The idea, research report and test report are only printed. They are lost when the run ends.
+- A second design with the same name overwrites the first one, but its code goes into a new folder, such as `apps/my-app-2`. The design and the code can stop matching.
+
+## New layout
+
+```
+apps/
+└── <app-name>/
+    ├── docs/
+    │   ├── idea.md            from the Idea Generator
+    │   ├── research.md        from the Researcher
+    │   ├── design.md          from the Systems Design Agent
+    │   └── test-report.md     from the Tester
+    └── src/                   from the Developer
+        └── (all the app's code, tests and README)
+```
+
+| Name | Why |
+|---|---|
+| `apps/` | It already exists, and it is a common name for a folder of separate applications |
+| `<app-name>` | Lowercase with hyphens, taken from the design's title, as now |
+| `docs/` | The usual name for documents |
+| `src/` | The usual name for source code |
+
+`docs/` holds what the factory wrote about the app. The app's own README and tests are part of the app, so they stay in `src/`.
+
+The repo's own `docs/` and `src/` folders are separate. They describe and run the factory itself.
+
+## Folder rules
+
+1. **One run, one folder.** Choose the folder once, when the design is ready. Every later step uses that same folder.
+2. **Never overwrite.** If the name is taken, use `my-app-2`, then `my-app-3`, for the design and the code together.
+3. **The Developer can only write inside `src/`.** Keep the current safety check on file paths, and point it at `src/`. This also stops generated code from overwriting `docs/`.
+4. **The Tester reads only `src/`.** It already receives the design separately.
+5. **Save even when testing fails.** The test report matters most then.
+
+## What changes in the code
+
+| Where | Change |
+|---|---|
+| `system_designer.py` | Choose a new `apps/<app-name>/` folder and save the design as `docs/design.md` inside it |
+| `developer.py` | Write into the `src/` folder of the app it is given, instead of choosing its own folder |
+| `tester.py` | No change. It already reads whichever folder it is given |
+| `workflow.py` | Pass the app folder from step to step. Save the idea and research report once the folder exists, and the test report at the end. Give the Tester the `src/` folder |
+
+Ideas that you or the Researcher turn down are not saved, because they never get a folder.
+
+## What was moved
+
+These moves are done. File contents were not changed.
+
+| From | To |
+|---|---|
+| `designs/char-f.md` | `apps/char-f/docs/design.md` |
+| `apps/char-f/charf/` | `apps/char-f/src/charf/` |
+| `apps/char-f/tests/` | `apps/char-f/src/tests/` |
+| `designs/simple-todo.md` | `apps/simple-todo/docs/design.md` |
+| Everything in `apps/simple-todo/` | `apps/simple-todo/src/` |
+| `designs/migra-predict.md` | `apps/migra-predict/docs/design.md` |
+| `designs/migraine-predictor.md` | `apps/migraine-predictor/docs/design.md` |
+
+The last two were designed but never built, so they have no `src/` folder. The old `designs/` folder is gone. The current code would create it again, so make the code changes before the next run.
+
+## How to check Part 2
+
+- [ ] `uv run pytest` passes.
+- [ ] A full run creates one folder in `apps/` with four files in `docs/` and the code in `src/`.
+- [ ] A second app with the same name goes into its own `-2` folder, and the first is unchanged.
+- [ ] A file path such as `../docs/design.md` from the Developer is refused.
+- [ ] CharF's own tests give the same results as before when run from `apps/char-f/src/`. Two problems exist already and are not caused by the move: `test_sorter.py` has a syntax error on line 70, and one test in `test_frequency_counter.py` fails. Leave both alone in this change.
+- [ ] `designs/` is gone, and nothing in `src/secureagentops/` mentions it.
 
 ## Where the ideas came from
 
