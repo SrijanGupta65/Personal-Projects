@@ -49,7 +49,7 @@ The shared MCP server exposes agents as tools that other agents can call, always
 
 ## ⚙️ Technologies Used
 
-- **AI / Agents:** LangGraph, Model Context Protocol (MCP), Claude API, OpenAI API
+- **AI / Agents:** LangGraph, Model Context Protocol (MCP), Amazon Bedrock (boto3)
 - **Security:** Biscuit capability tokens, policy-as-code, Semgrep (SAST), OWASP Agentic Top 10
 - **Backend:** Python, FastAPI, PostgreSQL + pgvector (agent memory)
 - **DevOps:** Docker, GitHub Actions (CI/CD)
