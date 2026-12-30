@@ -9,6 +9,13 @@ similar past cases.**
 > advice. Every figure below describes model performance on a synthetic
 > dataset. See [Safety and limitations](#safety-and-limitations).
 
+## Demo
+
+[![Watch the demo video](docs/demo-preview.jpg)](https://github.com/SrijanGupta65/Personal-Projects/blob/main/Portfolio%20Website/media/ai-pharma-demo.mp4)
+
+Click the image to watch the demo (2 min 50 s, with sound). It covers diagnosing
+a patient and the automatic retraining pipeline.
+
 ---
 
 ## About the project

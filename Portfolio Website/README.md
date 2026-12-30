@@ -8,6 +8,7 @@ It is a static site (no build step). Files:
 - `avatar.js` – the particle avatar
 - `readmes.js` – project READMEs shown inside the site
 - `SrijanGupta_Resume.pdf`, `TechMahindra_Recommendation.pdf`, `resume-page.png`, `letter-page.jpg` – documents
+- `media/` – project demo videos and their cover images
 - `certs/` – certificate PDFs and the page images shown for them
 
 ## Run locally
