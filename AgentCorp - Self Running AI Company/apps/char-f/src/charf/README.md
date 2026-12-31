@@ -23,7 +23,7 @@ No installation is required; run the module directly with Python 3.12+:
 
 ```bash
 # using the repository
-python -m charf.example.txt
+python -m charf example.txt
 ```
 
 If you want a ready‑to‑use script:

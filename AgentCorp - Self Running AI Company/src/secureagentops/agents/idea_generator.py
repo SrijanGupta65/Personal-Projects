@@ -1,6 +1,13 @@
-import boto3
+import re
 
 from secureagentops.agents.config import IDEA_GENERATOR_MODEL, TESTING_MODE
+from secureagentops.security import (
+    MAX_ISSUE_CHARS,
+    SecurityError,
+    call_model,
+    first_line,
+    wrap_untrusted,
+)
 
 # The """ delimiters help protect against prompt injection.
 # TODO: Change the build limits in this prompt once we use a stronger model.
@@ -71,19 +78,31 @@ TESTING_PROMPT = """You are the Idea Generator Agent in a software factory.
 Suggest one very basic software idea that is easy to code.
 It must be a small command-line program in Python that uses only the standard library.
 It must need no more than three files, and no internet, database server, accounts or API keys.
-Reply in under 100 words with only: name, problem, solution and target users."""
+Reply in under 100 words with exactly these lines, and no code:
+Name:
+Problem:
+Solution:
+Target users:"""
 
 
 def generate_idea(issue: str) -> str:
     """Come up with one software idea that solves the issue."""
     # TODO: Design the input structure, including the Researcher's feedback to the Idea Generator.
-    client = boto3.client("bedrock-runtime")
-    response = client.converse(
-        modelId=IDEA_GENERATOR_MODEL,
-        system=[{"text": TESTING_PROMPT if TESTING_MODE else SYSTEM_PROMPT}],
-        messages=[{"role": "user", "content": [{"text": f'"""\n{issue}\n"""'}]}],
-    )
+    try:
+        reply = call_model(
+            "Idea Generator",
+            IDEA_GENERATOR_MODEL,
+            TESTING_PROMPT if TESTING_MODE else SYSTEM_PROMPT,
+            data=[wrap_untrusted("ISSUE", issue, MAX_ISSUE_CHARS)],
+            task="FEEDBACK: none\nANGLE: any",  # Set by us, so the issue cannot fake them
+            max_tokens=8000,
+        )
+    except SecurityError as error:
+        return f"BLOCKED: {error}"
 
-    # The model may also return reasoning blocks, so keep only the text.
-    blocks = response["output"]["message"]["content"]
-    return "".join(block["text"] for block in blocks if "text" in block)
+    # Security: a reply in any other format may come from instructions hidden in the issue.
+    if not re.match(r"[-_\s]*name[_\s]*:", first_line(reply), re.IGNORECASE):
+        return "BLOCKED: The reply was not in the format of an idea."
+    if "```" in reply:
+        return "BLOCKED: The reply contained code instead of only an idea."
+    return reply

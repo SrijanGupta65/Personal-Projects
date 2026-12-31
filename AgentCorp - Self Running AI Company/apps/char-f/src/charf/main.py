@@ -69,17 +69,21 @@ def main(argv: list[str] | None = None) -> None:
         # Full validation at once: existence, regular file, size.
         validate_file_path(file_path, MAX_FILE_SIZE)
 
-        _log(f"[DEBUG] Reading file: {file_path} (size: {file_path.stat().st_size} bytes)")
+        if args.verbose:
+            _log(f"[DEBUG] Reading file: {file_path} (size: {file_path.stat().st_size} bytes)")
 
         text = read_file(file_path)
 
-        _log(f"[DEBUG] Counting {len(text)} characters")
+        if args.verbose:
+            _log(f"[DEBUG] Counting {len(text)} characters")
         freq_map = compute_frequency(text)
 
-        _log(f"[DEBUG] Sorting {len(freq_map)} unique characters")
+        if args.verbose:
+            _log(f"[DEBUG] Sorting {len(freq_map)} unique characters")
         sorted_list = sort_frequencies(freq_map)
 
-        _log(f"[DEBUG] Printing table")
+        if args.verbose:
+            _log(f"[DEBUG] Printing table")
         print_results(sorted_list)
 
     except Exception as exc:  # pragma: no cover - error reporting is trivial

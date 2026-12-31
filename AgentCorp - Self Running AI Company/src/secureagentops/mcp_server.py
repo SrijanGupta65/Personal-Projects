@@ -3,6 +3,8 @@
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
+from secureagentops.security import SecurityError, check_url
+
 mcp = MCPServer("AgentCorp")
 
 
@@ -16,6 +18,10 @@ def web_search(query: str) -> list[dict[str, str]]:
 @mcp.tool()
 def read_page(url: str) -> str:
     """Open one web page and return its main text, to check what a source really says."""
+    try:
+        check_url(url)
+    except SecurityError as error:
+        raise ToolError(str(error)) from None
     raise ToolError("read_page is not ready yet")
 
 

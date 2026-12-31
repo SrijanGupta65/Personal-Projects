@@ -33,7 +33,7 @@ def test_compute_frequency_empty() -> None:
 def test_compute_frequency_whitespace_and_newline() -> None:
     """Whitespace and newline characters are counted separately."""
     # two newlines, three spaces, one tab
-    input_text = "\n \t \n"
+    input_text = "\n \t  \n"
     expected = {"\n": 2, " ": 3, "\t": 1}
     result = compute_frequency(input_text)
     assert result == expected

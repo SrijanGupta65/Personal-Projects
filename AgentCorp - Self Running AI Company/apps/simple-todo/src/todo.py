@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from storage import load_tasks, save_tasks
+from storage import TasksFileError, load_tasks, save_tasks
 
 
 def add_task(title: str) -> None:
@@ -78,14 +78,17 @@ def main(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    if args.command == "add":
-        add_task(args.title)
-    elif args.command == "list":
-        list_tasks()
-    elif args.command == "done":
-        complete_task(args.id)
-    else:
-        parser.error("Unknown command")
+    try:
+        if args.command == "add":
+            add_task(args.title)
+        elif args.command == "list":
+            list_tasks()
+        elif args.command == "done":
+            complete_task(args.id)
+        else:
+            parser.error("Unknown command")
+    except TasksFileError as error:
+        sys.exit(f"Error: {error}")
 
 
 if __name__ == "__main__":

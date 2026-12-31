@@ -1,9 +1,8 @@
 import re
 from pathlib import Path
 
-import boto3
-
 from secureagentops.agents.config import SYSTEM_DESIGNER_MODEL
+from secureagentops.security import call_model, wrap_untrusted
 
 # The """ delimiters help protect against prompt injection.
 # TODO: Change the build limits in this prompt once we use a stronger model.
@@ -70,7 +69,7 @@ def new_app_folder(design: str) -> Path:
     name = title.group(1).split(":")[0] if title else "system-design"
     name = re.sub(r"([a-z])([A-Z])", r"\1-\2", name)  # MyApp -> My-App
     name = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-    name = name or "system-design"
+    name = name[:50].strip("-") or "system-design"
     folder = Path("apps") / name
     number = 2
     while folder.exists():
@@ -81,19 +80,13 @@ def new_app_folder(design: str) -> Path:
 
 def design_system(idea: str) -> str:
     """Write a system design for an idea, save it in a new app folder, and return the file path."""
-    client = boto3.client("bedrock-runtime")
-    response = client.converse(
-        modelId=SYSTEM_DESIGNER_MODEL,
-        system=[{"text": SYSTEM_PROMPT}],
-        messages=[{"role": "user", "content": [{"text": f'Design this idea:\n"""\n{idea}\n"""'}]}],
-        inferenceConfig={"maxTokens": 16000},  # Leave room for a long document
+    design = call_model(
+        "System Designer",
+        SYSTEM_DESIGNER_MODEL,
+        SYSTEM_PROMPT,
+        data=[wrap_untrusted("IDEA AND RESEARCH", idea)],
+        task="Design this idea.",
     )
-    if response["stopReason"] == "max_tokens":
-        raise RuntimeError("The design was cut off because it was too long.")
-
-    # The model may also return reasoning blocks, so keep only the text.
-    blocks = response["output"]["message"]["content"]
-    design = "".join(block["text"] for block in blocks if "text" in block)
 
     path = new_app_folder(design) / "docs" / "design.md"
     path.parent.mkdir(parents=True)

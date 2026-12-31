@@ -14,3 +14,6 @@ __pycache__/
 *.csv
 .venv/
 __pycache__/
+
+# Audit log of the agents
+logs/

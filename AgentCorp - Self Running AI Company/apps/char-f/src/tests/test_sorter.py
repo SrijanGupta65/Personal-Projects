@@ -39,8 +39,8 @@ def test_sort_frequencies_unicode_characters() -> None:
     code point after the count comparison."""
     freq_map = {"𝔞": 3, "b": 3, "a": 2}
     result = sort_frequencies(freq_map)
-    # Count tie between 𝔞 and b; character order in Unicode
-    assert result == [("𝔞", 3), ("b", 3), ("a", 2)]
+    # Count tie between 𝔞 (0x1D51E) and b (0x62): the lower code point is first
+    assert result == [("b", 3), ("𝔞", 3), ("a", 2)]
 
 
 def test_sort_frequencies_returns_list_of_tuples() -> None:
@@ -63,9 +63,5 @@ def test_sort_frequencies_with_non_ascii_tie_break() -> None:
     """Non‑ASCII characters should also be sorted by Unicode code point."""
     freq_map = {"ß": 1, "a": 1, "Α": 1}  # ß, a, Greek Alpha
     result = sort_frequencies(freq_map)
-    # Code points: 0x03B1 (Alpha), 0x00DF (ß), 0x61 (a)
-    # In ascending order: Α, ß, a
-    assert result == [("Α", 1), ("ß", 1), ("a", 1)]
-
-<![CDATA[
-Note: The tests rely on ``charf.sorter.sort_frequencies`` being available and adhere to the contract described in the system design. They use only the standard library and pytest for assertions.
+    # Code points in ascending order: 0x61 (a), 0xDF (ß), 0x391 (Alpha)
+    assert result == [("a", 1), ("ß", 1), ("Α", 1)]
